@@ -1,0 +1,12 @@
+name: subdomains-assetnote
+description: Assetnote - best-dns-wordlist, 2m-subdomains, httparchive_subdomains
+homepage: https://wordlists.assetnote.io/
+enabled: true
+priority: 20
+modes: [subdomains]
+type: http-index
+index_format: assetnote
+indexes:
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/manual.json
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/automated.json
+include: ["*subdomains*", "best-dns-wordlist.txt"]

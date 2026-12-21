@@ -1,0 +1,120 @@
+# Repo di wordlist
+
+Censimento fatto il 14/12/2026 (aggiornato il 22/12/2026) con la search API di GitHub e un
+controllo dei file di ogni repo. ★ = stelle, "push" = ultimo commit. Ogni repo usata ha il suo
+YAML in `sources/`, con `modes:` che dice a quale/i dei tre mode appartiene.
+
+Le sezioni A–C sono le repo del mode **webdiscovery** (path / content discovery). I mode
+**subdomains** e **passwords** hanno le loro repo nella sezione D. Il tool è un puro
+aggregatore: non genera parole (niente permutazioni, parole simili o dizionari di lingua).
+
+## A. Usate di default (`enabled: true`)
+
+| YAML | Repo | ★ | Push | Cosa prendiamo |
+|---|---|---:|---|---|
+| seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) | 75.3k | 2026-12 | `Discovery/Web-Content` ricorsivo (raft, DirBuster 2.3, common, big, quickhits, combined_*, CMS, api, trickest-robots…), senza parametri/estensioni/content-type/olandese |
+| assetnote | [assetnote/wordlists](https://github.com/assetnote/wordlists) → CDN wordlists-cdn.assetnote.io | 1.8k | 2026-02 | indici automated/manual/technologies: httparchive_directories_1m, apiroutes, php, aspx, jsp, html, cgi, xml, txt; manual php/aspx/jsp/do/html/bak/dot_filenames/xml_filenames, wordlist_* |
+| onelistforall | [six2dez/OneListForAll](https://github.com/six2dez/OneListForAll) | 3.3k | 2026-09 | `dict/*_short` per-tecnologia (esclusi `Payloads/` e i `*_long` fino a 49 MB) |
+| graphql-wordlist | [Escape-Technologies/graphql-wordlist](https://github.com/Escape-Technologies/graphql-wordlist) | – | 2026 | `wordlists/10k/overallWordlist-10k` (campi/tipi GraphQL = API discovery) |
+| dirsearch | [maurosoria/dirsearch](https://github.com/maurosoria/dirsearch) | 15.2k | 2026-12 | `db/dicc.txt` (con `%EXT%`) |
+| trickest | [trickest/wordlists](https://github.com/trickest/wordlists) | 1.8k | 2026-10 | `inventory/levels` (segmenti di path reali), `robots` |
+| auto-wordlists | [carlospolop/Auto_Wordlists](https://github.com/carlospolop/Auto_Wordlists) | 1.4k | 2026-12 | bf_directories, http_dirs_realworld, http_api_routes_* |
+| fuzz-txt | [Bo0oM/fuzz.txt](https://github.com/Bo0oM/fuzz.txt) | 3.4k | 2026-07 | fuzz.txt (file pericolosi) |
+| leaky-paths | [ayoubfathi/leaky-paths](https://github.com/ayoubfathi/leaky-paths) | 1.2k | 2026-04 | leaky-paths.txt |
+| wfuzz | [xmendez/wfuzz](https://github.com/xmendez/wfuzz) | 6.6k | 2026-01 | wordlist/general, wordlist/vulns |
+| fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | 9.0k | 2023-11 | discovery/predictable-filepaths (senza le raft, copia vecchia) |
+| samlists | [the-xentropy/samlists](https://github.com/the-xentropy/samlists) | 662 | 2021-09 | sam-gh-directories/files top1k…1M |
+| commonspeak2 | [assetnote/commonspeak2-wordlists](https://github.com/assetnote/commonspeak2-wordlists) | 545 | 2018-08 | wordswithext (php, jsp, aspx, words), routes |
+| kkrypt0nn | [kkrypt0nn/wordlists](https://github.com/kkrypt0nn/wordlists) | 2.4k | 2026-12 | wordlists/discovery |
+| bruteforce-lists | [random-robbie/bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) | 1.5k | 2026-11 | liste per estensione/tecnologia |
+| karanxa | [Karanxa/Bug-Bounty-Wordlists](https://github.com/Karanxa/Bug-Bounty-Wordlists) | 1.4k | 2023-03 | file/dir leaked, backup, php/asp/jsp (no dork, payload, segreti) |
+| xajkep | [xajkep/wordlists](https://github.com/xajkep/wordlists) | 957 | 2026-11 | discovery/ |
+| orwagodfather | [orwagodfather/WordList](https://github.com/orwagodfather/WordList) | 962 | 2025-12 | fuzz, aspx, jsp, jsf, iis, pl, cgi-bin |
+| fuzz4bounty | [0xPugal/fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) | 994 | 2026-12 | discovery/, fuzz4bounty/, technologies/ |
+| api-wordlist | [chrislockard/api_wordlist](https://github.com/chrislockard/api_wordlist) | 948 | 2025-06 | api_seen_in_wild, common_paths, objects, actions |
+| robotsdisallowed | [danielmiessler/RobotsDisallowed](https://github.com/danielmiessler/RobotsDisallowed) | 1.5k | 2022-08 | top10…top10000, curated |
+| hacking-apis | [hAPI-hacker/Hacking-APIs](https://github.com/hAPI-hacker/Hacking-APIs) | 440 | 2022-08 | api_superlist, fintech, healthcare, versions, api_docs_path |
+| api-documentation-wordlist | [z5jt/API-documentation-Wordlist](https://github.com/z5jt/API-documentation-Wordlist) | 72 | 2026-11 | endpoint di documentazione API |
+| subdirectories-discover | [aels/subdirectories-discover](https://github.com/aels/subdirectories-discover) | 316 | 2023-09 | dsplusleakypaths, dsstorewordlist |
+| bl4de-dictionaries | [bl4de/dictionaries](https://github.com/bl4de/dictionaries) | 256 | 2026-12 | adminpanel_*, starter, lowercase, wordlist |
+| web-fuzz-wordlists | [kaimi-io/web-fuzz-wordlists](https://github.com/kaimi-io/web-fuzz-wordlists) | 181 | 2026-08 | file manager / pannelli DB |
+| from-robots-with-love | [whoot/from-robots-with-love](https://github.com/whoot/from-robots-with-love) | 0 | 2026-03 | robots.txt dei top 100k siti |
+| directory-payload-list | [Proviesec/directory-payload-list](https://github.com/Proviesec/directory-payload-list) | – | – | directory-*-list.txt |
+| hfuzz | [thehlopster/hfuzz](https://github.com/thehlopster/hfuzz) | 99 | 2025-11 | hfuzz.txt |
+| ultimate-discovery | [ViktorMares/ultimate_discovery](https://github.com/ViktorMares/ultimate_discovery) | 72 | 2025-04 | ultimate-discovery.txt |
+| octayus | [OctaYus/Wordlists](https://github.com/OctaYus/Wordlists) | 87 | 2026-12 | fuzz_wordlist, wordlist, jsp, api, graphql, nextjs |
+| ffw-content-discovery | [koaj/ffw-content-discovery](https://github.com/koaj/ffw-content-discovery) | 14 | 2022-06 | cve-wordlist, mixed, fuzzing-wordlist-without-extension |
+| jhaddix-content-discovery | [gist jhaddix/content_discovery_all.txt](https://gist.github.com/jhaddix/b80ea67d85c13206125806f0828f4d10) | – | 2026-10 | content_discovery_all.txt |
+| kali-dirb | `/usr/share/dirb/wordlists` (dirb non è più su GitHub) | – | – | common, big, small, vulns/ |
+| custom | cartella `custom/` | – | – | le tue liste, pinnate a easy/medium/hard |
+
+### A-bis. Abilitate su richiesta (18/12/2026) — ora `enabled: true`, mode webdiscovery
+
+Ognuna può portare copie di liste già presenti: la deduplica (identiche contano una volta,
+quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
+
+| YAML | Repo | ★ | Come viene letta |
+|---|---|---:|---|
+| fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | `directoryDicts/` (webapp cinesi) |
+| web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | 2.8k | `Dir/` (Wooyun, Yujian) + `Web/File_Path` |
+| webapp-wordlists | [p0dalirius/webapp-wordlists](https://github.com/p0dalirius/webapp-wordlists) | 536 | ~17k liste; `count: folder` = una webapp vota una volta |
+| insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | 2.1k | `Files/` + Bug-Bounty-Wordlists + Wordpress-BruteForce |
+| hacktivistro | [HacktivistRO/Bug-Bounty-Wordlists](https://github.com/HacktivistRO/Bug-Bounty-Wordlists) | 108 | `api-endpoint-fuzzing` + `common-crawling` (path) |
+| nu11pointer-fuzzlists | [nu11pointer/fuzzlists](https://github.com/nu11pointer/fuzzlists) | 106 | `Discovery/` |
+| emadshanab-dir-wordlists | [emadshanab/DIR-WORDLISTS](https://github.com/emadshanab/DIR-WORDLISTS) | 52 | tutta |
+| emadshanab-wordlists2011 | [emadshanab/WordLists-20111129](https://github.com/emadshanab/WordLists-20111129) | – | `Directories_*` / `Filenames_*` |
+| yassine-bug-bounty | [YA551N3/Bug-Bounty-Wordlists](https://github.com/YA551N3/Bug-Bounty-Wordlists) | 634 | `content_discovery_all`, Mendix, file leaked |
+| nikto | [sullo/nikto](https://github.com/sullo/nikto) | 10.9k | `db_tests` letto con `format: nikto` (macro `@CGIDIRS…` espanse) |
+| kiterunner | [assetnote/kiterunner](https://github.com/assetnote/kiterunner) | 3.3k | `routes-small` dal CDN, `format: openapi` (parte statica delle route) |
+
+## B. Disponibili ma disattivate (`enabled: false` nel loro YAML)
+
+| YAML | Repo | ★ | Perché è spenta |
+|---|---|---:|---|
+| language-dirbusting | [r3dpower/Language-Dirbusting-Lists](https://github.com/r3dpower/Language-Dirbusting-Lists) | 14 | liste di directory in arabo/tedesco/spagnolo, non prioritarie |
+| metasploit-wmap | [rapid7/metasploit-framework](https://github.com/rapid7/metasploit-framework) `data/wmap` | – | piccole, vecchie |
+| seclists-dutch | SecLists `Discovery/Web-Content/dutch` | – | dizionario olandese (milioni di parole) |
+
+## C. Trovate ma non utilizzabili come sorgente
+
+| Repo | ★ | Motivo |
+|---|---:|---|
+| [emadshanab/971-MB-content_discovery_wordlist](https://github.com/emadshanab/971-MB-content_discovery_wordlist) | 37 | solo il README (la lista non è nel repo) |
+| [emadshanab/Content-Discovery-Web-Dir-Bruteforce-wordlists-Collection](https://github.com/emadshanab/Content-Discovery-Web-Dir-Bruteforce-wordlists-Collection) | – | solo il README |
+| [pentester-io/commonspeak](https://github.com/pentester-io/commonspeak) | 579 | versione 1, superata da commonspeak2 |
+| [cujanovic/Content-Bruteforcing-Wordlist](https://github.com/cujanovic/Content-Bruteforcing-Wordlist) | 219 | nell'ultima versione c'è solo il README |
+| [elamaran619/hackerone_wordlist](https://github.com/elamaran619/hackerone_wordlist) | 60 | liste rimosse, resta solo il codice (`xyele/hackerone_wordlist` è un fork vuoto) |
+| [v0re/dirb](https://github.com/v0re/dirb) | – | non esiste più → usata la copia locale di Kali |
+| [pkgforge-security/Wordlists](https://github.com/pkgforge-security/Wordlists) | 73 | archiviata |
+| [glitchedgitz/cook-ingredients](https://github.com/glitchedgitz/cook-ingredients) | 39 | solo un indice YAML di URL di altre liste |
+| [1N3/IntruderPayloads](https://github.com/1N3/IntruderPayloads), [foospidy/payloads](https://github.com/foospidy/payloads), [swisskyrepo/PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) | 4k+ | payload di attacco, non content discovery |
+| [buggysolid/bugbounty-wordlist](https://github.com/buggysolid/bugbounty-wordlist), [edoardottt/secfiles](https://github.com/edoardottt/secfiles), [Dormidera/WordList-Compendium](https://github.com/Dormidera/WordList-Compendium), [galoget/Wordlists](https://github.com/galoget/Wordlists) | – | poco o nulla di content discovery, o vecchie copie |
+
+## D. Repo degli altri mode
+
+### Mode `subdomains` (label per `FUZZ.dominio`)
+
+| YAML | Repo | cosa prende |
+|---|---|---|
+| subdomains-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) `Discovery/DNS` | subdomains-top1million, bitquark, deepmagic, shubs, namelist, combined |
+| subdomains-assetnote | [assetnote/wordlists](https://wordlists.assetnote.io/) (CDN) | best-dns-wordlist, 2m-subdomains, httparchive_subdomains |
+| subdomains-trickest | [trickest/wordlists](https://github.com/trickest/wordlists) | `inventory/subdomains.txt` (osservati su programmi reali) |
+| subdomains-n0kovo | [n0kovo/n0kovo_subdomains](https://github.com/n0kovo/n0kovo_subdomains) | sottodomini brevi da scansioni internet-wide (small+medium) |
+| subdomains-octayus | [OctaYus/Wordlists](https://github.com/OctaYus/Wordlists) | `subdomains.txt` (~103k, lista DNS compatta; il file n0kovo_big nel repo è ignorato perché duplicato) |
+| subdomains-dnspop | [bitquark/dnspop](https://github.com/bitquark/dnspop) | `results/bitquark_20160227_subdomains_popular_{1000,10000,100000,1000000}` (ordinati per popolarità) |
+| subdomains-subbrute | [TheRook/subbrute](https://github.com/TheRook/subbrute) | `names.txt` (~100k, classica lista DNS per brute force) |
+| subdomains-altdns | [infosec-au/altdns](https://github.com/infosec-au/altdns) | `words.txt` (label comuni: dev, staging, stage, prod…) |
+| subdomains-dnscan | [rbsec/dnscan](https://github.com/rbsec/dnscan) | `subdomains-{100,500,1000,10000}.txt` (liste DNS ordinate per frequenza) |
+| subdomains-commonspeak2 | [assetnote/commonspeak2-wordlists](https://github.com/assetnote/commonspeak2-wordlists) | `subdomains/subdomains.txt` (~485k, estratti da BigQuery/Certificate Transparency) |
+
+> Non aggiunte: **XploitPoy/All-In-One-DNS** (i file sono puntatori Git LFS, non contenuto, e sono copie di SecLists-DNS/Assetnote che abbiamo già); **aboul3la/Sublist3r** (il suo `subbrute/names.txt` è identico a TheRook/subbrute che già prendiamo); **jhaddix all.txt** per sottodomini (solo su gist, in gran parte inclusa in Assetnote best-dns 9M + n0kovo); e **SecLists `dns-Jhaddix.txt`** (~2M righe di combinazioni brute a basso segnale, escluso dal pattern `dns-*`).
+
+### Mode `passwords` (test di robustezza sui tuoi servizi)
+
+| YAML | Repo | cosa prende |
+|---|---|---|
+| passwords-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) `Passwords` | ~705 file: rockyou, top-*, common, leaked, Default-Credentials, Honeypot-Captures (escluse solo WiFi-WPA e gli hash craccati in Software/) |
+| passwords-kkrypt0nn | [kkrypt0nn/wordlists](https://github.com/kkrypt0nn/wordlists) `wordlists/passwords` | raccolta di password |
+| passwords-ignis | [ignis-sec/Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public) | `wordlists/ignis-{1K,10K,100K,1M}.txt` (da analisi di breach, ordinate per frequenza) |
+| passwords-rockyou2025 | [josuamarcelc/common-password-list](https://github.com/josuamarcelc/common-password-list) | rockyou in chiaro (`rockyou_1/2.txt`) + split aggiornati 2025 (`rockyou_2025_0*.txt`); SecLists lo spedisce solo come `.tar.gz` che non leggiamo |
+| passwords-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | `Real-Passwords/Top{1575,12Thousand,304Thousand}-probable-v2.txt` (ordinate per probabilità) |

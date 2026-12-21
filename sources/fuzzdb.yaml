@@ -1,0 +1,18 @@
+# fuzzdb — predictable-filepaths (le raft sono una copia vecchia di quelle di SecLists: escluse)
+name: fuzzdb
+description: fuzzdb-project/fuzzdb - discovery/predictable-filepaths
+homepage: https://github.com/fuzzdb-project/fuzzdb
+enabled: true
+priority: 50
+type: git
+url: https://github.com/fuzzdb-project/fuzzdb.git
+branch: master
+sparse: true
+paths:
+  - path: discovery/predictable-filepaths
+    exclude:
+      - "*raft-*"
+      - "*Extensions*"
+      - "*3CharExtBrute*"
+      - "password-file-locations/*"
+      - "*.readme"

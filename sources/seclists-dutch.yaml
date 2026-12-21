@@ -1,0 +1,13 @@
+# DISATTIVATA: la cartella dutch/ di SecLists (dizionario olandese, milioni di parole).
+# (clone separato, sparse: scarica solo quella cartella)
+name: seclists-dutch
+description: SecLists - Discovery/Web-Content/dutch
+homepage: https://github.com/danielmiessler/SecLists
+enabled: false
+priority: 100
+type: git
+url: https://github.com/danielmiessler/SecLists.git
+branch: master
+sparse: true
+paths:
+  - path: Discovery/Web-Content/dutch

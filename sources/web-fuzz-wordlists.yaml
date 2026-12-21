@@ -1,0 +1,9 @@
+name: web-fuzz-wordlists
+description: kaimi-io/web-fuzz-wordlists - file manager e pannelli web (adminer, phpmyadmin, ...)
+homepage: https://github.com/kaimi-io/web-fuzz-wordlists
+enabled: true
+priority: 70
+type: git
+url: https://github.com/kaimi-io/web-fuzz-wordlists.git
+branch: master
+sparse: false

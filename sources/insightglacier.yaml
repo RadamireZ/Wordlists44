@@ -1,0 +1,17 @@
+name: insightglacier
+description: insightglacier/Dictionary-Of-Pentesting - Files/ (dir, backstage, dirbuster, robots)
+homepage: https://github.com/insightglacier/Dictionary-Of-Pentesting
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/insightglacier/Dictionary-Of-Pentesting.git
+sparse: true
+paths:
+  - path: Files
+    exclude: ["webservices/ext.txt", "file_linux_info.txt", "1000ext.dict"]
+  - path: BugBounty/Bug-Bounty-Wordlists
+    exclude: ["*dorks*", "allgoogle.txt", "google.txt", "android_all_permissions.txt",
+              "antivirus_names.txt", "css_all_properties.txt", "jwt-secrets.txt", "keys.txt",
+              "sqli_blind_time-based.txt", "user_field_names.txt", "open-redirects.txt"]
+  - path: CMS/Wordpress-BruteForce-List

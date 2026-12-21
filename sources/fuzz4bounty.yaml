@@ -1,0 +1,18 @@
+# fuzz4bounty — contiene anche copie di altre liste (hfuzz, leaky-paths, OneListForAll...):
+# le copie quasi identiche vengono riconosciute e contano 0.
+name: fuzz4bounty
+description: 0xPugal/fuzz4bounty - discovery, fuzz4bounty, technologies
+homepage: https://github.com/0xPugal/fuzz4bounty
+enabled: true
+priority: 70
+type: git
+url: https://github.com/0xPugal/fuzz4bounty.git
+branch: master
+sparse: true
+paths:
+  - path: discovery
+    exclude: ["parameter*"]
+  - path: fuzz4bounty
+    exclude: ["extensions.txt"]
+  - path: technologies
+    recursive: false

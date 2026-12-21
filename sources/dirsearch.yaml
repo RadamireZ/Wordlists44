@@ -1,0 +1,13 @@
+# dirsearch — il dizionario dicc.txt (usa il segnaposto %EXT%: viene sostituito con --ext).
+# db/categories/* è una suddivisione dello stesso dizionario: non incluso per non contare doppio.
+name: dirsearch
+description: maurosoria/dirsearch - db/dicc.txt
+homepage: https://github.com/maurosoria/dirsearch
+enabled: true
+priority: 40
+type: git
+url: https://github.com/maurosoria/dirsearch.git
+branch: master
+sparse: true
+paths:
+  - path: db/dicc.txt

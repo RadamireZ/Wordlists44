@@ -1,0 +1,13 @@
+name: orwagodfather
+description: orwagodfather/WordList - fuzz, aspx, jsp, jsf, iis, pl, cgi-bin, apac
+homepage: https://github.com/orwagodfather/WordList
+enabled: true
+priority: 70
+type: git
+url: https://github.com/orwagodfather/WordList.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    exclude: ["param.txt", "SQL.txt", "ssti.txt"]

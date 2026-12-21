@@ -1,0 +1,11 @@
+name: hfuzz
+description: thehlopster/hfuzz - lista da risultati reali di fuzzing + fonti affidabili
+homepage: https://github.com/thehlopster/hfuzz
+enabled: true
+priority: 80
+type: git
+url: https://github.com/thehlopster/hfuzz.git
+branch: master
+sparse: false
+paths:
+  - path: hfuzz.txt

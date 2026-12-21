@@ -1,0 +1,13 @@
+name: subdomains-trickest
+description: trickest/wordlists - inventory/subdomains (osservati su programmi reali)
+homepage: https://github.com/trickest/wordlists
+enabled: true
+priority: 30
+modes: [subdomains]
+type: git
+url: https://github.com/trickest/wordlists.git
+branch: main
+sparse: true
+sparse_paths: ["/inventory/subdomains.txt"]
+paths:
+  - path: inventory/subdomains.txt

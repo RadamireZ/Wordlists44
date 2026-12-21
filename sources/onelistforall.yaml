@@ -1,0 +1,18 @@
+# six2dez/OneListForAll - meta-lista di content discovery.
+# Prendo solo dict/*_short.txt (versioni curate); escludo Payloads/ (sqli/xss/... non sono path)
+# e i *_long.txt (fino a 49 MB, troppo ridondanti con le liste che abbiamo gia').
+name: onelistforall
+description: six2dez/OneListForAll - dict/*_short (content discovery curato)
+homepage: https://github.com/six2dez/OneListForAll
+enabled: true
+priority: 78
+modes: [webdiscovery]
+type: git
+url: https://github.com/six2dez/OneListForAll.git
+branch: main
+sparse: true
+sparse_paths: ["/dict/*_short.txt"]
+paths:
+  - path: dict
+    recursive: true
+    include: ["*_short.txt"]

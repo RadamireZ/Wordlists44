@@ -1,0 +1,13 @@
+name: subdomains-commonspeak2
+description: assetnote/commonspeak2-wordlists - subdomains/subdomains.txt (~485k, da BigQuery/certificati)
+homepage: https://github.com/assetnote/commonspeak2-wordlists
+enabled: true
+priority: 25
+modes: [subdomains]
+type: git
+url: https://github.com/assetnote/commonspeak2-wordlists.git
+branch: master
+sparse: true
+sparse_paths: ["/subdomains/subdomains.txt"]
+paths:
+  - path: subdomains/subdomains.txt

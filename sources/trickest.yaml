@@ -1,0 +1,15 @@
+# Trickest — liste "real world" aggiornate regolarmente:
+# inventory/levels = segmenti di path osservati su infrastrutture reali (livello 1, 2, 3, 4+)
+# robots = path più frequenti nei robots.txt. (technologies/ è già copiata in SecLists/CMS)
+name: trickest
+description: trickest/wordlists - inventory levels + robots disallowed
+homepage: https://github.com/trickest/wordlists
+enabled: true
+priority: 30
+type: git
+url: https://github.com/trickest/wordlists.git
+branch: main
+sparse: true
+paths:
+  - path: inventory/levels
+  - path: robots

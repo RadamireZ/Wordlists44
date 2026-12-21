@@ -1,0 +1,13 @@
+name: subdomains-n0kovo
+description: n0kovo/n0kovo_subdomains - subdomini brevi da scansioni internet-wide
+homepage: https://github.com/n0kovo/n0kovo_subdomains
+enabled: true
+priority: 40
+modes: [subdomains]
+type: git
+url: https://github.com/n0kovo/n0kovo_subdomains.git
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["n0kovo_subdomains_small.txt", "n0kovo_subdomains_medium.txt"]

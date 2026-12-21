@@ -1,0 +1,13 @@
+name: ffw-content-discovery
+description: koaj/ffw-content-discovery - Funny Fuzzing Wordlist
+homepage: https://github.com/koaj/ffw-content-discovery
+enabled: true
+priority: 80
+type: git
+url: https://github.com/koaj/ffw-content-discovery.git
+branch: master
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    exclude: ["parameters.txt"]

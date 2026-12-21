@@ -1,0 +1,16 @@
+# I path dei test di Nikto (db_tests, 4a colonna CSV) con le macro @CGIDIRS/@ADMIN/... espanse.
+name: nikto
+description: sullo/nikto - program/databases/db_tests (URI dei check)
+homepage: https://github.com/sullo/nikto
+enabled: true
+priority: 60
+modes: [webdiscovery]
+type: git
+url: https://github.com/sullo/nikto.git
+branch: main
+sparse: true
+sparse_paths: ["/program/databases/db_tests", "/program/databases/db_variables"]
+paths:
+  - path: program/databases/db_tests
+    format: nikto
+    variables: program/databases/db_variables

@@ -1,0 +1,19 @@
+name: subdomains-dnscan
+description: rbsec/dnscan - subdomains-100/500/1000/10000 (liste DNS ordinate per frequenza)
+homepage: https://github.com/rbsec/dnscan
+enabled: true
+priority: 35
+modes: [subdomains]
+type: git
+url: https://github.com/rbsec/dnscan.git
+branch: master
+sparse: true
+sparse_paths: ["/subdomains-100.txt",
+               "/subdomains-500.txt",
+               "/subdomains-1000.txt",
+               "/subdomains-10000.txt"]
+paths:
+  - path: ""
+    recursive: false
+    include: ["subdomains-100.txt", "subdomains-500.txt",
+              "subdomains-1000.txt", "subdomains-10000.txt"]

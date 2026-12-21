@@ -1,0 +1,17 @@
+name: subdomains-seclists
+description: SecLists Discovery/DNS - subdomains-top1million, bitquark, deepmagic, shubs, n0kovo...
+homepage: https://github.com/danielmiessler/SecLists
+enabled: true
+priority: 10
+modes: [subdomains]
+type: git
+url: https://github.com/danielmiessler/SecLists.git
+branch: master
+sparse: true
+sparse_paths: ["/Discovery/DNS"]
+paths:
+  - path: Discovery/DNS
+    recursive: false
+    include: ["*.txt"]
+    exclude: ["tlds.txt", "services-names.txt", "dns-*", "*spanish*", "n0kovo_subdomains.txt",
+              "FUZZSUBS_*", "fierce-hostlist.txt"]

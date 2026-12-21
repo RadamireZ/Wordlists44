@@ -1,0 +1,12 @@
+# Liste di dirb installate su Kali (dirb non è più su GitHub). Se la cartella non esiste viene saltata.
+name: kali-dirb
+description: dirb wordlists locali (/usr/share/dirb/wordlists)
+homepage: http://dirb.sourceforge.net/
+enabled: true
+priority: 90
+type: local
+root: /usr/share/dirb/wordlists
+paths:
+  - path: ""
+    exclude: ["extensions_common.txt", "mutations_common.txt", "catala.txt", "euskera.txt",
+              "spanish.txt", "stress/*", "others/*"]

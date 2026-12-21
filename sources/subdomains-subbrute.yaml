@@ -1,0 +1,13 @@
+name: subdomains-subbrute
+description: TheRook/subbrute - names.txt (classica lista DNS per brute force)
+homepage: https://github.com/TheRook/subbrute
+enabled: true
+priority: 50
+modes: [subdomains]
+type: git
+url: https://github.com/TheRook/subbrute.git
+branch: master
+sparse: true
+sparse_paths: ["/names.txt"]
+paths:
+  - path: names.txt

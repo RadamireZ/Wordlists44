@@ -1,0 +1,25 @@
+# Assetnote Wordlists — generate da HTTPArchive/BigQuery, rilasciate a date.
+# La repo GitHub contiene solo gli indici JSON: i file stanno sul CDN di Assetnote.
+# Ad ogni update si rilegge l'indice: escono le versioni datate vecchie, entrano le nuove.
+name: assetnote
+description: Assetnote automated + manual + technologies (httparchive_*, php, aspx, jsp, html, ...)
+homepage: https://wordlists.assetnote.io/
+enabled: true
+priority: 20
+type: http-index
+index_format: assetnote
+indexes:
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/automated.json
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/manual.json
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/technologies.json
+include: ["*.txt"]
+exclude:
+  - "*subdomains*"             # DNS, non path
+  - "best-dns-wordlist.txt"
+  - "*parameters*"             # nomi di parametri
+  - "*-extensions*"
+  - "raft-*"                   # copie delle raft di SecLists
+  - "httparchive_js_*"         # 3.3M percorsi di file .js: togli per includerli
+  - "httparchive_nginx_*"      # 4.2M righe molto rumorose: togli per includerle
+  - "phpmillion.txt"           # 1M nomi .php da GitHub (php.txt è già incluso)
+weight: 1

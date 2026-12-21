@@ -1,0 +1,12 @@
+name: directory-payload-list
+description: Proviesec/directory-payload-list - admin, backup, config, git, swagger, full
+homepage: https://github.com/Proviesec/directory-payload-list
+enabled: true
+priority: 80
+type: git
+url: https://github.com/Proviesec/directory-payload-list.git
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["directory-*.txt"]

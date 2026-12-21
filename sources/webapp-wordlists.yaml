@@ -1,0 +1,16 @@
+# ~17k liste, una per versione di webapp. count: folder = una webapp (joomla, wordpress...)
+# vota una sola volta per una parola, anche se compare in decine di sue versioni.
+name: webapp-wordlists
+description: p0dalirius/webapp-wordlists - file per ogni versione di webapp comuni
+homepage: https://github.com/p0dalirius/webapp-wordlists
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/p0dalirius/webapp-wordlists.git
+branch: main
+sparse: true
+count: folder
+paths:
+  - path: Content-Management-System-(CMS)
+  - path: Configuration-Management-Database-(CMDB)

@@ -1,0 +1,13 @@
+name: subdirectories-discover
+description: aels/subdirectories-discover - dsplusleakypaths, dsstorewordlist
+homepage: https://github.com/aels/subdirectories-discover
+enabled: true
+priority: 70
+type: git
+url: https://github.com/aels/subdirectories-discover.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["dsplusleakypaths.txt", "dsstorewordlist.txt"]

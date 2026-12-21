@@ -1,0 +1,14 @@
+# Bo0oM/fuzz.txt - file e path potenzialmente pericolosi/sensibili.
+name: fuzz-txt
+description: Bo0oM/fuzz.txt - path e file sensibili/pericolosi per content discovery
+homepage: https://github.com/Bo0oM/fuzz.txt
+enabled: true
+priority: 70
+modes: [webdiscovery]
+type: git
+url: https://github.com/Bo0oM/fuzz.txt.git
+branch: master
+sparse: true
+sparse_paths: ["/fuzz.txt"]
+paths:
+  - path: fuzz.txt

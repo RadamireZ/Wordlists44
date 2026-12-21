@@ -1,0 +1,11 @@
+# DISATTIVATA: dizionari WMAP di Metasploit (repo enorme: scarica solo data/wmap).
+name: metasploit-wmap
+description: rapid7/metasploit-framework - data/wmap (wmap_dirs, wmap_files)
+homepage: https://github.com/rapid7/metasploit-framework
+enabled: false
+priority: 100
+type: git
+url: https://github.com/rapid7/metasploit-framework.git
+sparse: true
+paths:
+  - path: data/wmap

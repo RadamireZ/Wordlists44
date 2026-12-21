@@ -1,0 +1,130 @@
+# Configurazione globale di wordlist44.
+# Ogni valore qui può essere sovrascritto da CLI (w44 build --easy 3000 ...) o da API.
+
+paths:
+  data: data                  # repo clonate, download, indice delle frequenze
+  output: output              # build generate (output/latest punta all'ultima)
+  sources: sources            # un YAML per repo
+
+# ---------------------------------------------------------------------------
+# I 4 file. Ogni parola finisce in UN SOLO file, in ordine di frequenza:
+# le più frequenti in easy, poi medium, poi hard; impossible prende tutto il resto.
+#   max_words: quante parole al massimo. Accetta 5000, 5k, 1.5m.
+#              null = nessun limite.
+#   min_score: punteggio minimo per entrare (punteggio = in quanti file compare la parola).
+#              Se una parola ha meno punti scende al tier successivo. null = nessun minimo.
+# Per decidere i numeri: `w44 stats` mostra quante parole ci sono per punteggio e
+# simula la divisione (anche con --easy/--medium/--hard diversi).
+tiers:
+  easy:
+    max_words: 5000
+    min_score: null
+  medium:
+    max_words: 50000
+    min_score: null
+  hard:
+    max_words: 500000
+    min_score: null
+  impossible: {}
+
+# ---------------------------------------------------------------------------
+scoring:
+  # Un file che contiene la parola = +peso della sorgente (default 1).
+  # File con esattamente le stesse parole (copie) contano una volta sola.
+  dedupe_identical: true
+  # Copie quasi identiche della stessa lista in repo DIVERSE (es. leaky-paths copiato
+  # dentro fuzz4bounty) contano 0: le parole restano disponibili ma non prendono punti.
+  # 0 = disattivato.
+  near_duplicate_jaccard: 0.9
+  near_duplicate_min_words: 50
+
+files:
+  # file ignorati in tutte le sorgenti (glob sul percorso relativo o sul nome)
+  exclude:
+    - ".git/*"
+    - "*.md"
+    - "*.json"
+    - "*.yml"
+    - "*.yaml"
+    - "*.py"
+    - "*.pl"
+    - "*.sh"
+    - "*.go"
+    - "*.rb"
+    - "*.js"
+    - "*.php"
+    - "*.html"
+    - "*.css"
+    - "*.csv"
+    - "*.xml"
+    - "*.toml"
+    - "*.png"
+    - "*.jpg"
+    - "*.jpeg"
+    - "*.gif"
+    - "*.svg"
+    - "*.ico"
+    - "*.pdf"
+    - "*.zip"
+    - "*.7z"
+    - "*.gz"
+    - "*.tgz"
+    - "*.tar"
+    - "*.rar"
+    - "*.bz2"
+    - "*.xz"
+    - "LICENSE*"
+    - "LICENCE*"
+    - "Licence*"
+    - "README*"
+    - "ReadMe*"
+    - "CHANGELOG*"
+    - ".DS_Store"
+    - ".gitignore"
+    - ".gitattributes"
+    - ".gitkeep"
+  max_size_mb: 1024
+
+# Come si pulisce ogni riga prima di contarla (solo questo: nessuna generazione di parole)
+normalize:
+  comment_prefixes: ["#"]      # righe che iniziano così vengono ignorate
+  strip_scheme: true           # http://host/x -> host/x  (toglie lo schema, tiene il resto)
+  lowercase: false             # true = tutto minuscolo (Admin e admin diventano una parola)
+  stem_counts: true            # index.php conta anche per index
+
+# Override per singolo mode (qualsiasi chiave qui sostituisce il valore globale per quel mode).
+modes:
+  webdiscovery: {}
+  subdomains:
+    tiers:
+      easy: {max_words: 2000}
+      medium: {max_words: 20000}
+      hard: {max_words: 200000}
+    normalize:
+      lowercase: true           # il DNS è case-insensitive: niente varianti SHOP/Acme/ACME
+  passwords:
+    tiers:
+      easy: {max_words: 10000}
+      medium: {max_words: 200000}
+      hard: {max_words: 2000000}
+    normalize:                 # le password non sono path: tienile come sono
+      strip_scheme: false
+      stem_counts: false
+
+build:
+  auto_update_missing: true    # al primo build scarica le sorgenti mai scaricate
+  keep_builds: 5               # build vecchie in output/ oltre questo numero vengono cancellate
+
+index:
+  workers: 0                   # 0 = automatico (fino a 8 processi)
+  sort_memory: "25%"           # memoria per GNU sort
+
+http:
+  timeout: 120
+  retries: 3
+  user_agent: wordlist44/0.1
+  parallel: 4
+
+git:
+  timeout: 3600
+  parallel: 4

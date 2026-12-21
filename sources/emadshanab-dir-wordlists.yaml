@@ -1,0 +1,10 @@
+name: emadshanab-dir-wordlists
+description: emadshanab/DIR-WORDLISTS - liste di directory raccolte
+homepage: https://github.com/emadshanab/DIR-WORDLISTS
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/emadshanab/DIR-WORDLISTS.git
+branch: main
+sparse: false

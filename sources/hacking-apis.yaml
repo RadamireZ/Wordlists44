@@ -1,0 +1,13 @@
+name: hacking-apis
+description: hAPI-hacker/Hacking-APIs - api_superlist, fintech, healthcare, versions, api docs
+homepage: https://github.com/hAPI-hacker/Hacking-APIs
+enabled: true
+priority: 70
+type: git
+url: https://github.com/hAPI-hacker/Hacking-APIs.git
+branch: main
+sparse: false
+paths:
+  - path: Wordlists
+    exclude: ["subdomains_api", "file_ext"]
+  - path: api_docs_path

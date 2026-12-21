@@ -1,0 +1,33 @@
+# SecLists — la raccolta di riferimento (~75k stelle, aggiornata di continuo).
+# La repo intera pesa ~4 GB: con sparse checkout scarichiamo solo Discovery/Web-Content.
+name: seclists
+description: SecLists - Discovery/Web-Content (raft, DirBuster, common, big, quickhits, CMS, api, ...)
+homepage: https://github.com/danielmiessler/SecLists
+enabled: true
+priority: 10            # in caso di copie identiche tra repo, vince la priorità più bassa
+type: git
+url: https://github.com/danielmiessler/SecLists.git
+branch: master
+sparse: true
+weight: 1               # ogni file che contiene la parola vale +weight
+pin: null               # easy|medium|hard: tutte le parole di questa repo almeno in quel tier
+paths:
+  - path: Discovery/Web-Content
+    recursive: true
+    include: ["*"]
+    exclude:
+      # non sono percorsi: nomi di parametri, header, estensioni, content-type, scope OAuth
+      - "BurpSuite-ParamMiner/*"
+      - "burp-parameter-names.txt"
+      - "url-params_*"
+      - "oauth-oidc-scopes.txt"
+      - "web-extensions*.txt"
+      - "web-all-content-types.txt"
+      - "raft-*-extensions*.txt"
+      - "File-Extensions-Universal-SVNDigger-Project/Licence"
+      - "Domino-Hunter/LICENCE"
+      - "Domino-Hunter/dh.pl"
+      # dizionario olandese (milioni di parole comuni, non specifico per il web): togli per includerlo
+      - "dutch/*"
+      # percorsi di file di sistema Linux (per LFI), non path web
+      - "LinuxFileList.txt"

@@ -1,0 +1,24 @@
+# OctaYus/Wordlists — liste per ffuf. orwa-wordlists/ e dicc.txt sono copie di altre sorgenti.
+name: octayus
+description: OctaYus/Wordlists - fuzz_wordlist, wordlist, jsp, api, graphql, nextjs
+homepage: https://github.com/OctaYus/Wordlists
+enabled: true
+priority: 80
+type: git
+url: https://github.com/OctaYus/Wordlists.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    exclude:
+      - "orwa-wordlists/*"
+      - "dicc.txt"
+      - "payloads/*"
+      - "secrets/*"
+      - "lfi*"
+      - "xss.txt"
+      - "ssti*"
+      - "headers_inject.txt"
+      - "subdomains*"
+      - "resolvers*"
+      - "permutations_list.txt"

@@ -1,0 +1,13 @@
+# Commonspeak2 (Assetnote) — parole e file da BigQuery/GitHub (2018, non più aggiornata).
+name: commonspeak2
+description: assetnote/commonspeak2-wordlists - wordswithext + routes
+homepage: https://github.com/assetnote/commonspeak2-wordlists
+enabled: true
+priority: 60
+type: git
+url: https://github.com/assetnote/commonspeak2-wordlists.git
+branch: master
+sparse: true
+paths:
+  - path: wordswithext
+  - path: routes

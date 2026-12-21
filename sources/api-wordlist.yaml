@@ -1,0 +1,12 @@
+name: api-wordlist
+description: chrislockard/api_wordlist - API seen in wild, common paths, objects, actions
+homepage: https://github.com/chrislockard/api_wordlist
+enabled: true
+priority: 60
+type: git
+url: https://github.com/chrislockard/api_wordlist.git
+branch: master
+sparse: false
+paths:
+  - path: ""
+    recursive: false

@@ -1,0 +1,18 @@
+# carlospolop/Auto_Wordlists — liste generate automaticamente (HackTricks), aggiornate spesso.
+name: auto-wordlists
+description: carlospolop/Auto_Wordlists - http dirs/api routes realworld
+homepage: https://github.com/carlospolop/Auto_Wordlists
+enabled: true
+priority: 40
+type: git
+url: https://github.com/carlospolop/Auto_Wordlists.git
+branch: main
+sparse: true
+paths:
+  - path: wordlists
+    recursive: false
+    include:
+      - "bf_directories.txt"
+      - "http_dirs_realworld.txt"
+      - "http_api_routes_core.txt"
+      - "http_api_routes_realworld.txt"

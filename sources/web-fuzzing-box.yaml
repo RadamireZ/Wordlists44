@@ -1,0 +1,15 @@
+name: web-fuzzing-box
+description: gh0stkey/Web-Fuzzing-Box - Dir (Wooyun, Yujian, Burpsuite) + File_Path
+homepage: https://github.com/gh0stkey/Web-Fuzzing-Box
+enabled: true
+priority: 90
+modes: [webdiscovery]
+type: git
+url: https://github.com/gh0stkey/Web-Fuzzing-Box.git
+branch: main
+sparse: true
+paths:
+  - path: Dir
+    exclude: ["Burpsuite/Burp_Extensions.txt"]
+  - path: Web/File_Path
+    exclude: ["File_Extensions.txt"]

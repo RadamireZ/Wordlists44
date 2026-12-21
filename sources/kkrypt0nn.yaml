@@ -1,0 +1,19 @@
+name: kkrypt0nn
+description: kkrypt0nn/wordlists - wordlists/discovery
+homepage: https://github.com/kkrypt0nn/wordlists
+enabled: true
+priority: 70
+type: git
+url: https://github.com/kkrypt0nn/wordlists.git
+branch: main
+sparse: true
+paths:
+  - path: wordlists/discovery
+    exclude:
+      - "lfi_*"
+      - "tlds.txt"
+      - "top_subdomains.txt"
+      - "common_sql_*"
+      - "apache_user_enum_*"
+      - "extensions_common.txt"
+      - "sensitive_files_*"

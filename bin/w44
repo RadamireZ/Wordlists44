@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Lancia w44 senza installazione: bin/w44 <comando>
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m wordlist44 "$@"

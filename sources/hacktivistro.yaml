@@ -1,0 +1,13 @@
+name: hacktivistro
+description: HacktivistRO/Bug-Bounty-Wordlists - api endpoints + common-crawling paths
+homepage: https://github.com/HacktivistRO/Bug-Bounty-Wordlists
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/HacktivistRO/Bug-Bounty-Wordlists.git
+branch: master
+sparse: true
+paths:
+  - path: Wordlists/api-endpoint-fuzzing.txt
+  - path: Wordlists/common-crawling/part-files

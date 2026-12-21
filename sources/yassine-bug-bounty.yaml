@@ -1,0 +1,15 @@
+name: yassine-bug-bounty
+description: YA551N3/Bug-Bounty-Wordlists - content_discovery_all, Mendix, file leaked
+homepage: https://github.com/YA551N3/Bug-Bounty-Wordlists
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/YA551N3/Bug-Bounty-Wordlists.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["Mendix - Wordlist.txt", "Mendix - ObjectType.txt", "content_discovery_all.txt",
+              "files_leaked.txt", "all-files-leaked.txt", "jenkins.txt", "cve-paths.txt"]

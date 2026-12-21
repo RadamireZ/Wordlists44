@@ -1,0 +1,13 @@
+name: from-robots-with-love
+description: whoot/from-robots-with-love - robots.txt dei top 100k siti
+homepage: https://github.com/whoot/from-robots-with-love
+enabled: true
+priority: 70
+type: git
+url: https://github.com/whoot/from-robots-with-love.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["*.txt"]

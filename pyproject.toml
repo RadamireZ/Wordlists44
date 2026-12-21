@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordlist44"
+version = "0.1.0"
+description = "Aggrega le wordlist da GitHub/CDN e le divide per frequenza in 4 liste: easy, medium, hard, impossible (mode: webdiscovery, subdomains, passwords)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=5.1"]
+
+[project.scripts]
+w44 = "wordlist44.cli:main"
+
+[tool.setuptools]
+packages = ["wordlist44"]

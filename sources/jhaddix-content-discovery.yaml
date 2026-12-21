@@ -1,0 +1,11 @@
+# Gist di Jason Haddix: content_discovery_all.txt (aggregato storico, ~370k righe).
+name: jhaddix-content-discovery
+description: jhaddix gist - content_discovery_all.txt
+homepage: https://gist.github.com/jhaddix/b80ea67d85c13206125806f0828f4d10
+enabled: true
+priority: 80
+type: git
+url: https://gist.github.com/jhaddix/b80ea67d85c13206125806f0828f4d10.git
+sparse: false
+paths:
+  - path: content_discovery_all.txt

@@ -1,0 +1,13 @@
+name: bruteforce-lists
+description: random-robbie/bruteforce-lists - file per estensione, config, backup, tecnologie
+homepage: https://github.com/random-robbie/bruteforce-lists
+enabled: true
+priority: 70
+type: git
+url: https://github.com/random-robbie/bruteforce-lists.git
+branch: master
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    exclude: ["params.txt", "windows-lfi.txt", "needstobefixed.txt"]

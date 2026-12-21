@@ -1,0 +1,15 @@
+# OctaYus/Wordlists - lista DNS quotidiana (~927 KB). Prendo solo subdomains.txt
+# (ignoro subdomains_n0kovo_big.txt: e' una copia di n0kovo che gia' abbiamo).
+name: subdomains-octayus
+description: OctaYus/Wordlists - subdomains.txt (lista DNS compatta)
+homepage: https://github.com/OctaYus/Wordlists
+enabled: true
+priority: 40
+modes: [subdomains]
+type: git
+url: https://github.com/OctaYus/Wordlists.git
+branch: main
+sparse: true
+sparse_paths: ["/subdomains.txt"]
+paths:
+  - path: subdomains.txt

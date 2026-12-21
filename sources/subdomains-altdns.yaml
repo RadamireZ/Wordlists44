@@ -1,0 +1,13 @@
+name: subdomains-altdns
+description: infosec-au/altdns - words.txt (label comuni dev/staging/stage/...)
+homepage: https://github.com/infosec-au/altdns
+enabled: true
+priority: 55
+modes: [subdomains]
+type: git
+url: https://github.com/infosec-au/altdns.git
+branch: master
+sparse: true
+sparse_paths: ["/words.txt"]
+paths:
+  - path: words.txt

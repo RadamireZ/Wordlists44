@@ -1,0 +1,13 @@
+name: api-documentation-wordlist
+description: z5jt/API-documentation-Wordlist - endpoint di documentazione API (swagger, openapi...)
+homepage: https://github.com/z5jt/API-documentation-Wordlist
+enabled: true
+priority: 70
+type: git
+url: https://github.com/z5jt/API-documentation-Wordlist.git
+branch: main
+sparse: false
+paths:
+  - path: API-Documentation-Wordlist
+  - path: General-API-Wordlist
+    exclude: ["httparchive_*"]     # vecchia copia di Assetnote (già inclusa aggiornata)

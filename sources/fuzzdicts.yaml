@@ -1,0 +1,13 @@
+name: fuzzdicts
+description: TheKingOfDuck/fuzzDicts - directoryDicts (dizionari webapp, molto popolare)
+homepage: https://github.com/TheKingOfDuck/fuzzDicts
+enabled: true
+priority: 90
+modes: [webdiscovery]
+type: git
+url: https://github.com/TheKingOfDuck/fuzzDicts.git
+branch: master
+sparse: true
+paths:
+  - path: directoryDicts
+    exclude: ["vuls/XML.txt", "vuls/XXEExploit.txt", "vuls/LDAP.txt", "vuls/Traversal.txt"]

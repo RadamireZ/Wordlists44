@@ -1,0 +1,11 @@
+name: leaky-paths
+description: ayoubfathi/leaky-paths - path sensibili di API, devops, framework
+homepage: https://github.com/ayoubfathi/leaky-paths
+enabled: true
+priority: 40
+type: git
+url: https://github.com/ayoubfathi/leaky-paths.git
+branch: main
+sparse: false
+paths:
+  - path: leaky-paths.txt

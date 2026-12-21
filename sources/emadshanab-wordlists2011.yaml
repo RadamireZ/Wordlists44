@@ -1,0 +1,13 @@
+name: emadshanab-wordlists2011
+description: emadshanab/WordLists-20111129 - Directories/Filenames (All/Common/Extra/Crazy)
+homepage: https://github.com/emadshanab/WordLists-20111129
+enabled: true
+priority: 95
+modes: [webdiscovery]
+type: git
+url: https://github.com/emadshanab/WordLists-20111129.git
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    include: ["*.wordlist"]

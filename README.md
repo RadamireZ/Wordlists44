@@ -1,0 +1,314 @@
+# wordlist44
+
+Prende **tante wordlist dal web** (SecLists, Assetnote, OneListForAll, Trickest, dirsearch, …),
+conta in quanti file compare ogni parola e genera **4 file senza sovrapposizioni**, dal più
+probabile al meno probabile: `easy.txt`, `medium.txt`, `hard.txt`, `impossible.txt`.
+
+È un **puro aggregatore**: non inventa parole. Nessuna permutazione, nessuna parola "simile",
+nessun dizionario di lingua, nessuna estensione aggiunta — solo le parole che stanno davvero nelle
+liste, ordinate per frequenza.
+
+Tre **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
+
+| mode | cosa genera | default dei 4 file |
+|---|---|---|
+| `webdiscovery` (default) | path / content discovery web | 5k / 50k / 500k |
+| `subdomains` | label di sottodominio (per `FUZZ.dominio`, output minuscolo) | 2k / 20k / 200k |
+| `passwords` | password | 10k / 200k / 2M |
+
+Dipendenze: solo Python ≥ 3.9, PyYAML, `git` e GNU coreutils (`sort`, `grep`, `cut`).
+
+> Strumento per test autorizzati sui **tuoi** servizi (stessa categoria di SecLists/gobuster/ffuf).
+
+## Installazione
+
+Senza installare nulla si usa `bin/w44`. Con `pip install -e .` diventano disponibili il comando
+`w44` e il modulo `wordlist44` per gli altri progetti.
+
+## Uso rapido
+
+```bash
+w44 webdiscovery                      # al primo giro scarica e indicizza il mode webdiscovery
+w44 subdomains                        # label di sottodominio (minuscole)
+w44 passwords                         # candidati password
+
+w44 webdiscovery --easy 2000 --medium 20k --hard 300k   # dimensioni su misura
+w44 webdiscovery --min-score easy=25                    # solo parole in >=25 file in easy
+
+w44 stats --mode webdiscovery         # distribuzione dei punteggi e simulazione dei tier
+w44 sources --mode subdomains         # quali repo alimentano un mode
+w44 update                            # aggiorna/scarica tutte le sorgenti
+```
+
+I file finiscono in `output/<mode>-<hash>/`; `output/latest` punta all'ultima build. Rilanciare lo
+stesso build (stessi parametri, sorgenti invariate) restituisce subito la build già pronta.
+
+## Comandi
+
+| comando | cosa fa |
+|---|---|
+| `w44 sources [--mode M]` | elenca le sorgenti (un YAML per repo): mode, attive/disattive, versione |
+| `w44 update [nome…] [--mode M] [--missing]` | `git clone`/`fetch`+`reset` (shallow, sparse) o download HTTP condizionale |
+| `w44 index [--mode M\|all] [--force]` | ricalcola le frequenze di un mode (solo se file/config sono cambiati) |
+| `w44 stats [--mode M] [--easy N …]` | quante parole per punteggio e come verrebbero divise |
+| `w44 webdiscovery` / `subdomains` / `passwords` | generano i 4 file del rispettivo mode |
+
+`build` resta disponibile come comando generico con `--mode`; `webdiscovery` ne è l'alias.
+
+<details>
+<summary>Opzioni dei tre mode</summary>
+
+`--easy/--medium/--hard N` (dimensione del tier: 3000, 20k, 1.5m), `--min-score TIER=N` (punteggio
+minimo per entrare, ripetibile), `-o/--out DIR`, `--update` (aggiorna prima le sorgenti),
+`--force` (rigenera anche se una build identica esiste), `--json` (manifest su stdout),
+`--paths` (stampa solo `tier<TAB>percorso`).
+</details>
+
+## Come funziona la frequenza
+
+Ogni file selezionato dà **+1** (o il `weight` della sorgente) a ogni parola distinta che contiene.
+Una parola presente in 2 file di SecLists e 1 di Assetnote vale 3. Le parole si ordinano per
+punteggio (a pari punteggio: più repo diverse, poi posizione più alta nelle liste) e riempiono
+easy → medium → hard; `impossible` prende tutto il resto.
+
+Le copie non devono gonfiare i voti:
+
+- file con **le stesse identiche parole** contano una volta sola;
+- una lista **quasi identica** (Jaccard ≥ 0.9) in un'altra repo — es. leaky-paths copiato dentro
+  fuzz4bounty — conta 0: le sue parole restano disponibili ma non prendono punti.
+
+`w44 stats` mostra per ogni sorgente quanti file sono stati usati, identici o quasi-duplicati.
+
+## Normalizzazione
+
+Prima di contarla, ogni riga passa per pochi passaggi (in `config.yaml` → `normalize`):
+
+1. **trim** degli spazi a inizio/fine;
+2. **commenti** (riga che inizia con `#`) scartati;
+3. **schema URL** rimosso tenendo il resto: `http://host/x` → `host/x` (`strip_scheme`);
+4. **lowercase** se attivo — forzato solo per `subdomains` (il DNS è case-insensitive).
+
+Nient'altro: slash, spazi interni, lunghezza, caratteri non-ASCII **non** vengono toccati (le righe
+passano come sono). Una riga con un TAB viene scartata: l'indice è un TSV e un TAB la
+corromperebbe. Le password tengono anche lo schema (`strip_scheme: false`).
+
+Conteggio dello **stem**: un file con `index.php` conta anche per `index` (`stem_counts`,
+disattivato per le password). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
+
+## Le dimensioni dei 4 file
+
+In `config.yaml`, sezione `tiers`: `max_words` (quante parole) e `min_score` (in quanti file deve
+comparire per entrare). Da CLI: `--easy 3000 --medium 30k --hard 1m --min-score easy=25`.
+`max_words` accetta anche una **percentuale** dell'indice: `--easy 10%` = 10% delle parole totali di
+quel mode; si può mischiare con i numeri assoluti (es. `--easy 2000 --medium 15%`). Per scegliere i
+numeri usa `w44 stats`. Cambiare i valori rigenera i 4 file **senza** ricalcolare le frequenze. Ogni
+mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
+
+## Liste tue e liste prioritarie
+
+- **`pin`**: nel YAML di una sorgente `pin: medium` (sorgente intera) o `pin:` su una singola voce
+  di `paths`: quelle parole stanno al massimo in quel tier (se erano più in basso salgono). Si
+  aggiungono oltre a `max_words`.
+- **`custom/`**: metti file in `custom/easy/`, `custom/medium/`, `custom/hard/` — sono tue liste
+  locali, sempre incluse e pinnate al rispettivo tier (contano anche nella frequenza).
+
+## Sorgenti incluse
+
+Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
+mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **10** subdomains, **5** passwords
+(3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
+
+<details>
+<summary><b>webdiscovery</b> — 46 sorgenti</summary>
+
+- [api-documentation-wordlist](https://github.com/z5jt/API-documentation-Wordlist) — endpoint di documentazione API (swagger, openapi...)
+- [api-wordlist](https://github.com/chrislockard/api_wordlist) — API seen in wild, common paths, objects, actions
+- [assetnote](https://wordlists.assetnote.io/) — Assetnote automated + manual + technologies (httparchive_*, php, aspx, jsp, html, ...)
+- [auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — http dirs/api routes realworld
+- [bl4de-dictionaries](https://github.com/bl4de/dictionaries) — admin panels, starter, wordlist
+- [bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — file per estensione, config, backup, tecnologie
+- [commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — wordswithext + routes
+- `custom` — liste personali (cartella custom/)
+- [directory-payload-list](https://github.com/Proviesec/directory-payload-list) — admin, backup, config, git, swagger, full
+- [dirsearch](https://github.com/maurosoria/dirsearch) — db/dicc.txt
+- [emadshanab-dir-wordlists](https://github.com/emadshanab/DIR-WORDLISTS) — liste di directory raccolte
+- [emadshanab-wordlists2011](https://github.com/emadshanab/WordLists-20111129) — Directories/Filenames (All/Common/Extra/Crazy)
+- [ffw-content-discovery](https://github.com/koaj/ffw-content-discovery) — Funny Fuzzing Wordlist
+- [from-robots-with-love](https://github.com/whoot/from-robots-with-love) — robots.txt dei top 100k siti
+- [fuzz-txt](https://github.com/Bo0oM/fuzz.txt) — path e file sensibili/pericolosi per content discovery
+- [fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery, fuzz4bounty, technologies
+- [fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — discovery/predictable-filepaths
+- [fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — directoryDicts (dizionari webapp, molto popolare)
+- [graphql-wordlist](https://github.com/Escape-Technologies/graphql-wordlist) — campi/tipi GraphQL (overall 10k)
+- [hacking-apis](https://github.com/hAPI-hacker/Hacking-APIs) — api_superlist, fintech, healthcare, versions, api docs
+- [hacktivistro](https://github.com/HacktivistRO/Bug-Bounty-Wordlists) — api endpoints + common-crawling paths
+- [hfuzz](https://github.com/thehlopster/hfuzz) — lista da risultati reali di fuzzing + fonti affidabili
+- [insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — Files/ (dir, backstage, dirbuster, robots)
+- [jhaddix-content-discovery](https://gist.github.com/jhaddix/b80ea67d85c13206125806f0828f4d10) — content_discovery_all.txt
+- [kali-dirb](http://dirb.sourceforge.net/) — dirb wordlists locali (/usr/share/dirb/wordlists)
+- [karanxa](https://github.com/Karanxa/Bug-Bounty-Wordlists) — file/dir leaked, backup, php/asp/jsp files
+- [kiterunner](https://github.com/assetnote/kiterunner) — routes-small (route API osservate)
+- [kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/discovery
+- [leaky-paths](https://github.com/ayoubfathi/leaky-paths) — path sensibili di API, devops, framework
+- [nikto](https://github.com/sullo/nikto) — program/databases/db_tests (URI dei check)
+- [nu11pointer-fuzzlists](https://github.com/nu11pointer/fuzzlists) — Discovery (paths, file leaked, well-known)
+- [octayus](https://github.com/OctaYus/Wordlists) — fuzz_wordlist, wordlist, jsp, api, graphql, nextjs
+- [onelistforall](https://github.com/six2dez/OneListForAll) — dict/*_short (content discovery curato)
+- [orwagodfather](https://github.com/orwagodfather/WordList) — fuzz, aspx, jsp, jsf, iis, pl, cgi-bin, apac
+- [robotsdisallowed](https://github.com/danielmiessler/RobotsDisallowed) — top robots.txt disallow
+- [samlists](https://github.com/the-xentropy/samlists) — sam-gh-directories / sam-gh-files
+- [seclists](https://github.com/danielmiessler/SecLists) — Discovery/Web-Content (raft, DirBuster, common, big, quickhits, CMS, api, ...)
+- [subdirectories-discover](https://github.com/aels/subdirectories-discover) — dsplusleakypaths, dsstorewordlist
+- [trickest](https://github.com/trickest/wordlists) — inventory levels + robots disallowed
+- [ultimate-discovery](https://github.com/ViktorMares/ultimate_discovery) — ViktorMares/ultimate_discovery
+- [web-fuzz-wordlists](https://github.com/kaimi-io/web-fuzz-wordlists) — file manager e pannelli web (adminer, phpmyadmin, ...)
+- [web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — Dir (Wooyun, Yujian, Burpsuite) + File_Path
+- [webapp-wordlists](https://github.com/p0dalirius/webapp-wordlists) — file per ogni versione di webapp comuni
+- [wfuzz](https://github.com/xmendez/wfuzz) — wordlist/general + wordlist/vulns
+- [xajkep](https://github.com/xajkep/wordlists) — discovery (php/asp/jsp/backup files, robots, urlteam dirs)
+- [yassine-bug-bounty](https://github.com/YA551N3/Bug-Bounty-Wordlists) — content_discovery_all, Mendix, file leaked
+</details>
+
+<details>
+<summary><b>subdomains</b> — 10 sorgenti</summary>
+
+- [subdomains-altdns](https://github.com/infosec-au/altdns) — words.txt (label comuni dev/staging/stage/...)
+- [subdomains-assetnote](https://wordlists.assetnote.io/) — best-dns-wordlist, 2m-subdomains, httparchive_subdomains
+- [subdomains-commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — subdomains/subdomains.txt (~485k, da BigQuery/certificati)
+- [subdomains-dnscan](https://github.com/rbsec/dnscan) — subdomains-100/500/1000/10000 (liste DNS ordinate per frequenza)
+- [subdomains-dnspop](https://github.com/bitquark/dnspop) — subdomini più popolari (liste ordinate per frequenza)
+- [subdomains-n0kovo](https://github.com/n0kovo/n0kovo_subdomains) — subdomini brevi da scansioni internet-wide
+- [subdomains-octayus](https://github.com/OctaYus/Wordlists) — subdomains.txt (lista DNS compatta)
+- [subdomains-seclists](https://github.com/danielmiessler/SecLists) — subdomains-top1million, bitquark, deepmagic, shubs, n0kovo...
+- [subdomains-subbrute](https://github.com/TheRook/subbrute) — names.txt (classica lista DNS per brute force)
+- [subdomains-trickest](https://github.com/trickest/wordlists) — inventory/subdomains (osservati su programmi reali)
+</details>
+
+<details>
+<summary><b>passwords</b> — 5 sorgenti</summary>
+
+- [passwords-ignis](https://github.com/ignis-sec/Pwdb-Public) — password da breach, ordinate per frequenza (ignis 1K→1M)
+- [passwords-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/passwords
+- [passwords-probable](https://github.com/berzerk0/Probable-Wordlists) — Real-Passwords (ordinate per probabilità)
+- [passwords-rockyou2025](https://github.com/josuamarcelc/common-password-list) — rockyou + split 2025 (plain txt)
+- [passwords-seclists](https://github.com/danielmiessler/SecLists) — Passwords/ (rockyou, top-*, common, leaked, default-creds, honeypot…)
+</details>
+
+## Una sorgente = un YAML
+
+Per aggiungere una repo basta un nuovo file in `sources/`; per spegnerne una `enabled: false`.
+
+```yaml
+name: seclists
+enabled: true
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords (default: webdiscovery)
+type: git             # git | http-index | http | local
+url: https://github.com/danielmiessler/SecLists.git
+paths:
+  - path: Discovery/Web-Content   # cartella o file; "" = radice
+    exclude: ["BurpSuite-ParamMiner/*", "dutch/*"]
+```
+
+<details>
+<summary>Schema completo e altri tipi di sorgente</summary>
+
+```yaml
+name: seclists
+enabled: true
+priority: 10          # tra copie identiche vince la priorità più bassa
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords (default: webdiscovery)
+type: git             # git | http-index | http | local
+url: https://github.com/danielmiessler/SecLists.git
+branch: master        # facoltativo (default: branch principale)
+sparse: true          # scarica solo le cartelle dei paths
+weight: 1             # punti per ogni file che contiene la parola
+pin: null             # easy | medium | hard
+count: file           # come si contano i voti: file | folder | source
+paths:
+  - path: Discovery/Web-Content   # cartella o file; "" = radice
+    recursive: true
+    include: ["*"]                # glob sul percorso relativo o sul nome
+    exclude: ["BurpSuite-ParamMiner/*", "dutch/*"]
+    pin: null                     # pin solo per questa voce
+    weight: null                  # peso solo per questa voce
+    format: lines                 # lines | first-column | csv | nikto | openapi
+    # prefix: "~"  column: 1  encoding: latin-1  space_to: "-"  variables: db_variables  (opzioni di lettura)
+```
+
+`count: folder` fa votare una sola volta ogni cartella di primo livello (es. una webapp con decine
+di liste per versione); `count: source` una volta per l'intera sorgente. `format` legge file non
+banali: `first-column`/`csv` (liste `parola conteggio`), `nikto` (il db dei check, con le macro
+`@CGIDIRS` espanse), `openapi` (Swagger/kiterunner → parte statica delle route).
+
+Altri tipi di sorgente:
+
+```yaml
+type: http-index                  # come Assetnote: indice JSON con i link ai file
+index_format: assetnote           # oppure "urls": un file di testo con un URL per riga
+indexes: [https://raw.githubusercontent.com/assetnote/wordlists/master/data/automated.json]
+include: ["*.txt"]
+exclude: ["*subdomains*"]
+---
+type: http                        # file singoli
+files:
+  - url: https://example.org/list.txt
+---
+type: local                       # cartella sul disco (assoluta o relativa al progetto)
+root: /usr/share/dirb/wordlists
+```
+</details>
+
+## Integrazione in altri progetti
+
+Niente server: il tool risponde con i percorsi dei file.
+
+```python
+from wordlist44 import Wordlist44
+
+wl = Wordlist44()                 # home da $W44_HOME o dalla cartella del pacchetto
+res = wl.webdiscovery(sizes={"easy": 3000})
+res.files["easy"]                 # PosixPath('.../output/base-1a2b3c4d/easy.txt')
+res.manifest["tiers"]             # parole, righe, byte, punteggi per tier
+res.cached                        # True se la build esisteva già
+
+wl.subdomains().files["easy"]
+wl.passwords(sizes={"medium": "500k"}).files["medium"]
+wl.build("webdiscovery", min_scores={"easy": 25})   # forma generica: build(mode, **opzioni)
+```
+
+Altri metodi: `update()`, `index(mode)`, `stats(mode)`, `simulate_tiers(mode)`, `list_sources()`,
+`scores_path(mode)`. Le chiamate concorrenti si mettono in coda (lock su `data/.lock`).
+
+<details>
+<summary>Riga di comando / altri linguaggi</summary>
+
+```bash
+w44 -q webdiscovery --json                # manifest JSON su stdout, log su stderr
+w44 -q webdiscovery --paths               # easy<TAB>/percorso/easy.txt  (una riga per tier)
+w44 -q subdomains --paths
+
+# esempio con ffuf
+eval "$(w44 -q webdiscovery --paths | awk -F'\t' '{print toupper($1)"="$2}')"
+ffuf -u https://target/FUZZ -w "$EASY"
+```
+
+Il `manifest.json` in ogni cartella di build contiene parametri, conteggi, file e la versione
+(commit) di ogni sorgente.
+</details>
+
+## Struttura
+
+```
+config.yaml          tier, scoring, normalizzazione, override per mode
+sources/*.yaml       una sorgente per file (con modes: e opzioni di lettura)
+custom/{easy,medium,hard}/   le tue liste sempre incluse (mode webdiscovery)
+wordlist44/          codice: api.py (API) · cli.py (comandi) · indexer.py (indice)
+                     · builder.py (split 4 file) · normalize.py (formati) · sources.py · config.py
+data/index/<mode>/scores.tsv   corpus di ogni mode, ordinato per punteggio
+output/              build (output/latest → ultima)
+docs/REPOS.md        censimento delle repo, per mode
+tests/               python3 -m unittest discover -s tests
+```
+
+`data/index/<mode>/scores.tsv` è l'intero corpus di quel mode ordinato, con il punteggio di ogni
+parola (`punteggio  repo  posizione  parola  file`), utile anche da solo.

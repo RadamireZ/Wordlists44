@@ -1,0 +1,33 @@
+name: karanxa
+description: Karanxa/Bug-Bounty-Wordlists - file/dir leaked, backup, php/asp/jsp files
+homepage: https://github.com/Karanxa/Bug-Bounty-Wordlists
+enabled: true
+priority: 70
+type: git
+url: https://github.com/Karanxa/Bug-Bounty-Wordlists.git
+branch: main
+sparse: false
+paths:
+  - path: ""
+    recursive: false
+    exclude:
+      # payload, dork, segreti, permessi... non path
+      - "403_*"
+      - "6-digits*"
+      - "*dorks*"
+      - "allgoogle.txt"
+      - "google.txt"
+      - "android_all_permissions.txt"
+      - "antivirus_names.txt"
+      - "css_all_properties.txt"
+      - "jwt-secrets.txt"
+      - "log4j_payloads.txt"
+      - "open-redirects.txt"
+      - "sqli*"
+      - "sql.txt"
+      - "xss*"
+      - "windows-lfi.txt"
+      - "keys.txt"
+      - "user_field_names.txt"
+      - "extensions.txt"
+      - "ec2.txt"

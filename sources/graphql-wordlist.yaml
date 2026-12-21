@@ -1,0 +1,15 @@
+# Escape-Technologies/graphql-wordlist - nomi di campi/tipi GraphQL (API discovery).
+# Uso solo overallWordlist-10k (i file 100k sono enormi e ridondanti).
+name: graphql-wordlist
+description: Escape-Technologies/graphql-wordlist - campi/tipi GraphQL (overall 10k)
+homepage: https://github.com/Escape-Technologies/graphql-wordlist
+enabled: true
+priority: 75
+modes: [webdiscovery]
+type: git
+url: https://github.com/Escape-Technologies/graphql-wordlist.git
+branch: main
+sparse: true
+sparse_paths: ["/wordlists/10k/overallWordlist-10k.txt"]
+paths:
+  - path: wordlists/10k/overallWordlist-10k.txt

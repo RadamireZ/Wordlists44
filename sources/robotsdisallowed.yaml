@@ -1,0 +1,13 @@
+name: robotsdisallowed
+description: danielmiessler/RobotsDisallowed - top robots.txt disallow
+homepage: https://github.com/danielmiessler/RobotsDisallowed
+enabled: true
+priority: 60
+type: git
+url: https://github.com/danielmiessler/RobotsDisallowed.git
+branch: master
+sparse: true
+paths:
+  - path: ""
+    recursive: false
+    include: ["top*.txt", "curated.txt"]

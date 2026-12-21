@@ -1,0 +1,18 @@
+name: subdomains-dnspop
+description: bitquark/dnspop - subdomini più popolari (liste ordinate per frequenza)
+homepage: https://github.com/bitquark/dnspop
+enabled: true
+priority: 45
+modes: [subdomains]
+type: git
+url: https://github.com/bitquark/dnspop.git
+branch: master
+sparse: true
+sparse_paths: ["/results/bitquark_20160227_subdomains_popular_1000",
+               "/results/bitquark_20160227_subdomains_popular_10000",
+               "/results/bitquark_20160227_subdomains_popular_100000",
+               "/results/bitquark_20160227_subdomains_popular_1000000"]
+paths:
+  - path: results
+    recursive: false
+    include: ["bitquark_20160227_subdomains_popular_*"]

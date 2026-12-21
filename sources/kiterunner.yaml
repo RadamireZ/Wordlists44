@@ -1,0 +1,13 @@
+# Kiterunner: route API reali (Swagger/OpenAPI). Il JSON vero sta sul CDN di Assetnote;
+# estraiamo solo la parte statica di ogni path (/api/v1/users/{id} -> api/v1/users).
+name: kiterunner
+description: assetnote/kiterunner - routes-small (route API osservate)
+homepage: https://github.com/assetnote/kiterunner
+enabled: true
+priority: 60
+modes: [webdiscovery]
+type: http
+format: openapi
+files:
+  - url: https://wordlists-cdn.assetnote.io/rawdata/kiterunner/routes-small.json.tar.gz
+    name: routes-small.json.tar.gz

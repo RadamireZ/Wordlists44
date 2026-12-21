@@ -1,0 +1,10 @@
+# DISATTIVATA: parole in arabo, tedesco, spagnolo per siti in quelle lingue.
+name: language-dirbusting
+description: r3dpower/Language-Dirbusting-Lists
+homepage: https://github.com/r3dpower/Language-Dirbusting-Lists
+enabled: false
+priority: 100
+type: git
+url: https://github.com/r3dpower/Language-Dirbusting-Lists.git
+branch: main
+sparse: false

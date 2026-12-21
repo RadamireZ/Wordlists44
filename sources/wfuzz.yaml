@@ -1,0 +1,15 @@
+name: wfuzz
+description: xmendez/wfuzz - wordlist/general + wordlist/vulns
+homepage: https://github.com/xmendez/wfuzz
+enabled: true
+priority: 50
+type: git
+url: https://github.com/xmendez/wfuzz.git
+branch: master
+sparse: true
+paths:
+  - path: wordlist/general
+    exclude: ["extensions_common.txt", "http_methods.txt", "mutations_common.txt", "test.txt",
+              "catala.txt", "euskera.txt", "spanish.txt"]
+  - path: wordlist/vulns
+    exclude: ["dirTraversal*"]
