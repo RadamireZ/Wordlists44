@@ -1,0 +1,16 @@
+name: subdomains-fuzzdb
+description: fuzzdb-project/fuzzdb - discovery/dns (alexaTop1m + dnsmap common subdomains)
+homepage: https://github.com/fuzzdb-project/fuzzdb
+enabled: true
+priority: 45
+modes: [subdomains]
+type: git
+url: https://github.com/fuzzdb-project/fuzzdb.git
+branch: master
+sparse: true
+sparse_paths: ["/discovery/dns/alexaTop1mAXFRcommonSubdomains.txt",
+               "/discovery/dns/dnsmapCommonSubdomains.txt"]
+paths:
+  - path: discovery/dns
+    recursive: false
+    include: ["alexaTop1mAXFRcommonSubdomains.txt", "dnsmapCommonSubdomains.txt"]

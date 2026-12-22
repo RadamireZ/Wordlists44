@@ -1,0 +1,13 @@
+name: subdomains-knock
+description: guelfoweb/knock - knockpy/wordlist/wordlist.txt (~10k, lista DNS dello scanner knockpy)
+homepage: https://github.com/guelfoweb/knock
+enabled: true
+priority: 50
+modes: [subdomains]
+type: git
+url: https://github.com/guelfoweb/knock.git
+branch: master
+sparse: true
+sparse_paths: ["/knockpy/wordlist/wordlist.txt"]
+paths:
+  - path: knockpy/wordlist/wordlist.txt

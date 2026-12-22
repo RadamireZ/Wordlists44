@@ -115,7 +115,7 @@ mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
-mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **10** subdomains, **5** passwords
+mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subdomains, **5** passwords
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
@@ -170,15 +170,18 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **10** subd
 </details>
 
 <details>
-<summary><b>subdomains</b> — 10 sorgenti</summary>
+<summary><b>subdomains</b> — 13 sorgenti</summary>
 
 - [subdomains-altdns](https://github.com/infosec-au/altdns) — words.txt (label comuni dev/staging/stage/...)
 - [subdomains-assetnote](https://wordlists.assetnote.io/) — best-dns-wordlist, 2m-subdomains, httparchive_subdomains
 - [subdomains-commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — subdomains/subdomains.txt (~485k, da BigQuery/certificati)
 - [subdomains-dnscan](https://github.com/rbsec/dnscan) — subdomains-100/500/1000/10000 (liste DNS ordinate per frequenza)
 - [subdomains-dnspop](https://github.com/bitquark/dnspop) — subdomini più popolari (liste ordinate per frequenza)
+- [subdomains-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — discovery/dns (alexaTop1m + dnsmap common subdomains)
+- [subdomains-knock](https://github.com/guelfoweb/knock) — knockpy/wordlist/wordlist.txt (~10k, lista dello scanner knockpy)
 - [subdomains-n0kovo](https://github.com/n0kovo/n0kovo_subdomains) — subdomini brevi da scansioni internet-wide
 - [subdomains-octayus](https://github.com/OctaYus/Wordlists) — subdomains.txt (lista DNS compatta)
+- [subdomains-probable](https://github.com/zzzteph/probable_subdomains) — words_{1000,10k,100k} (label da Certificate Transparency, tier per probabilità)
 - [subdomains-seclists](https://github.com/danielmiessler/SecLists) — subdomains-top1million, bitquark, deepmagic, shubs, n0kovo...
 - [subdomains-subbrute](https://github.com/TheRook/subbrute) — names.txt (classica lista DNS per brute force)
 - [subdomains-trickest](https://github.com/trickest/wordlists) — inventory/subdomains (osservati su programmi reali)

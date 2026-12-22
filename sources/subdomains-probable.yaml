@@ -1,0 +1,17 @@
+name: subdomains-probable
+description: zzzteph/probable_subdomains - words_{1000,10k,100k} (label da Certificate Transparency, tier per probabilità)
+homepage: https://github.com/zzzteph/probable_subdomains
+enabled: true
+priority: 30
+modes: [subdomains]
+type: git
+url: https://github.com/zzzteph/probable_subdomains.git
+branch: main
+sparse: true
+sparse_paths: ["/wordlists/words/words_1000.txt",
+               "/wordlists/words/words_10k.txt",
+               "/wordlists/words/words_100k.txt"]
+paths:
+  - path: wordlists/words
+    recursive: false
+    include: ["words_1000.txt", "words_10k.txt", "words_100k.txt"]

@@ -106,6 +106,9 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | subdomains-altdns | [infosec-au/altdns](https://github.com/infosec-au/altdns) | `words.txt` (label comuni: dev, staging, stage, prod…) |
 | subdomains-dnscan | [rbsec/dnscan](https://github.com/rbsec/dnscan) | `subdomains-{100,500,1000,10000}.txt` (liste DNS ordinate per frequenza) |
 | subdomains-commonspeak2 | [assetnote/commonspeak2-wordlists](https://github.com/assetnote/commonspeak2-wordlists) | `subdomains/subdomains.txt` (~485k, estratti da BigQuery/Certificate Transparency) |
+| subdomains-probable | [zzzteph/probable_subdomains](https://github.com/zzzteph/probable_subdomains) | `wordlists/words/words_{1000,10k,100k}.txt` (label da Certificate Transparency, tier annidati per probabilità) |
+| subdomains-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | `discovery/dns/alexaTop1mAXFRcommonSubdomains.txt` (~50k) + `dnsmapCommonSubdomains.txt` (~1k) |
+| subdomains-knock | [guelfoweb/knock](https://github.com/guelfoweb/knock) | `knockpy/wordlist/wordlist.txt` (~10k, lista DNS dello scanner knockpy) |
 
 > Non aggiunte: **XploitPoy/All-In-One-DNS** (i file sono puntatori Git LFS, non contenuto, e sono copie di SecLists-DNS/Assetnote che abbiamo già); **aboul3la/Sublist3r** (il suo `subbrute/names.txt` è identico a TheRook/subbrute che già prendiamo); **jhaddix all.txt** per sottodomini (solo su gist, in gran parte inclusa in Assetnote best-dns 9M + n0kovo); e **SecLists `dns-Jhaddix.txt`** (~2M righe di combinazioni brute a basso segnale, escluso dal pattern `dns-*`).
 
