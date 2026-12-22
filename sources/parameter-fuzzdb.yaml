@@ -1,0 +1,13 @@
+name: parameter-fuzzdb
+description: "fuzzdb-project/fuzzdb - CommonDebugParamNames (parametri di debug)"
+homepage: https://github.com/fuzzdb-project/fuzzdb
+enabled: true
+priority: 50
+modes: [parameter]
+type: git
+url: https://github.com/fuzzdb-project/fuzzdb.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: attack/business-logic/CommonDebugParamNames.txt

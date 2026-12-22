@@ -5,6 +5,7 @@
     wl.webdiscovery().files["easy"]                 # web content discovery
     wl.subdomains().files["easy"]                   # subdomain labels
     wl.passwords(sizes={"easy": 20000}).files["medium"]
+    wl.parameter().files["easy"]                    # HTTP parameter names
 """
 from __future__ import annotations
 
@@ -117,7 +118,8 @@ class Wordlist44:
               min_scores: dict | None = None, out: str | os.PathLike | None = None,
               update: bool = False, force: bool = False) -> BuildResult:
         """Generate easy/medium/hard/impossible for one mode (aggregation only). Returns paths + stats.
-        mode: webdiscovery (web paths) | subdomains (DNS labels) | passwords.
+        mode: webdiscovery (web paths) | subdomains (DNS labels) | passwords |
+        parameter (HTTP parameter names).
         sizes: {"easy": 3000, "medium": "20k", "hard": "300k"}  (impossible = the rest).
         min_scores: {"easy": 25}  (minimum score to enter a tier)."""
         if mode not in MODES:
@@ -139,6 +141,9 @@ class Wordlist44:
 
     def passwords(self, **kw) -> BuildResult:
         return self.build("passwords", **kw)
+
+    def parameter(self, **kw) -> BuildResult:
+        return self.build("parameter", **kw)
 
     def stats(self, mode: str = DEFAULT_MODE) -> dict:
         meta = read_json(indexer.meta_path(self.home, self._cfg(mode), mode))

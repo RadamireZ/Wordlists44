@@ -1,0 +1,13 @@
+name: parameter-auto-wordlists
+description: "carlospolop/Auto_Wordlists - http_params_realworld (~350k parametri osservati)"
+homepage: https://github.com/carlospolop/Auto_Wordlists
+enabled: true
+priority: 40
+modes: [parameter]
+type: git
+url: https://github.com/carlospolop/Auto_Wordlists.git
+branch: main
+sparse: true
+format: params
+paths:
+  - path: wordlists/http_params_realworld.txt

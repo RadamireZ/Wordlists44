@@ -8,13 +8,14 @@ probabile al meno probabile: `easy.txt`, `medium.txt`, `hard.txt`, `impossible.t
 nessun dizionario di lingua, nessuna estensione aggiunta — solo le parole che stanno davvero nelle
 liste, ordinate per frequenza.
 
-Tre **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
+Quattro **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
 
 | mode | cosa genera | default dei 4 file |
 |---|---|---|
 | `webdiscovery` (default) | path / content discovery web | 5k / 50k / 500k |
 | `subdomains` | label di sottodominio (per `FUZZ.dominio`, output minuscolo) | 2k / 20k / 200k |
 | `passwords` | password | 10k / 200k / 2M |
+| `parameter` | nomi di parametri HTTP (parameter discovery, per `?FUZZ=valore`) | 2k / 20k / 200k |
 
 Dipendenze: solo Python ≥ 3.9, PyYAML, `git` e GNU coreutils (`sort`, `grep`, `cut`).
 
@@ -31,6 +32,7 @@ Senza installare nulla si usa `bin/w44`. Con `pip install -e .` diventano dispon
 w44 webdiscovery                      # al primo giro scarica e indicizza il mode webdiscovery
 w44 subdomains                        # label di sottodominio (minuscole)
 w44 passwords                         # candidati password
+w44 parameter                         # nomi di parametri HTTP
 
 w44 webdiscovery --easy 2000 --medium 20k --hard 300k   # dimensioni su misura
 w44 webdiscovery --min-score easy=25                    # solo parole in >=25 file in easy
@@ -51,12 +53,12 @@ stesso build (stessi parametri, sorgenti invariate) restituisce subito la build 
 | `w44 update [nome…] [--mode M] [--missing]` | `git clone`/`fetch`+`reset` (shallow, sparse) o download HTTP condizionale |
 | `w44 index [--mode M\|all] [--force]` | ricalcola le frequenze di un mode (solo se file/config sono cambiati) |
 | `w44 stats [--mode M] [--easy N …]` | quante parole per punteggio e come verrebbero divise |
-| `w44 webdiscovery` / `subdomains` / `passwords` | generano i 4 file del rispettivo mode |
+| `w44 webdiscovery` / `subdomains` / `passwords` / `parameter` | generano i 4 file del rispettivo mode |
 
 `build` resta disponibile come comando generico con `--mode`; `webdiscovery` ne è l'alias.
 
 <details>
-<summary>Opzioni dei tre mode</summary>
+<summary>Opzioni dei quattro mode</summary>
 
 `--easy/--medium/--hard N` (dimensione del tier: 3000, 20k, 1.5m), `--min-score TIER=N` (punteggio
 minimo per entrare, ripetibile), `-o/--out DIR`, `--update` (aggiorna prima le sorgenti),
@@ -90,10 +92,10 @@ Prima di contarla, ogni riga passa per pochi passaggi (in `config.yaml` → `nor
 
 Nient'altro: slash, spazi interni, lunghezza, caratteri non-ASCII **non** vengono toccati (le righe
 passano come sono). Una riga con un TAB viene scartata: l'indice è un TSV e un TAB la
-corromperebbe. Le password tengono anche lo schema (`strip_scheme: false`).
+corromperebbe. Password e parametri tengono anche lo schema (`strip_scheme: false`).
 
 Conteggio dello **stem**: un file con `index.php` conta anche per `index` (`stem_counts`,
-disattivato per le password). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
+disattivato per password e parametri). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
 
 ## Le dimensioni dei 4 file
 
@@ -115,7 +117,7 @@ mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
-mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subdomains, **5** passwords
+mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subdomains, **5** passwords, **18** parameter
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
@@ -197,6 +199,29 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subd
 - [passwords-seclists](https://github.com/danielmiessler/SecLists) — Passwords/ (rockyou, top-*, common, leaked, default-creds, honeypot…)
 </details>
 
+<details>
+<summary><b>parameter</b> — 18 sorgenti</summary>
+
+- [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
+- [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
+- [parameter-auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — http_params_realworld (~350k parametri osservati)
+- [parameter-bl4de](https://github.com/bl4de/dictionaries) — urlparams.txt
+- [parameter-bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — params.txt
+- [parameter-fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery/parameter, parameters-names
+- [parameter-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — CommonDebugParamNames (parametri di debug)
+- [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, burp, vars) + top parametri RCE
+- [parameter-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — HTTP/parameter.txt
+- [parameter-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Fuzzing/params, params_open_redirect
+- [parameter-param-miner](https://github.com/PortSwigger/param-miner) — resources: params, assetnote-params, wafparams (estensione Burp)
+- [parameter-parameth](https://github.com/maK-/parameth) — lists/ (backslash-powered-scanner, wordpress, typo3, symfony)
+- [parameter-parampampam](https://github.com/Bo0oM/ParamPamPam) — params, params_big (liste dello scanner ParamPamPam)
+- [parameter-samlists](https://github.com/the-xentropy/samlists) — sam-cc-parameters mixedcase (da Common Crawl, ordinata per frequenza)
+- [parameter-seclists](https://github.com/danielmiessler/SecLists) — burp-parameter-names, url-params (top 55 app)
+- [parameter-top25](https://github.com/lutfumertceylan/top25-parameter) — top 25 parametri per SQLi, LFI, RCE, SSRF, XSS, open redirect
+- [parameter-web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — parametri per vulnerabilità (upload, jsonp, redirect, sqli) + Top100
+- [parameter-xajkep](https://github.com/xajkep/wordlists) — discovery/parameters_mix, parameters_actions
+</details>
+
 ## Una sorgente = un YAML
 
 Per aggiungere una repo basta un nuovo file in `sources/`; per spegnerne una `enabled: false`.
@@ -204,7 +229,7 @@ Per aggiungere una repo basta un nuovo file in `sources/`; per spegnerne una `en
 ```yaml
 name: seclists
 enabled: true
-modes: [webdiscovery]  # webdiscovery | subdomains | passwords (default: webdiscovery)
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter (default: webdiscovery)
 type: git             # git | http-index | http | local
 url: https://github.com/danielmiessler/SecLists.git
 paths:
@@ -219,7 +244,7 @@ paths:
 name: seclists
 enabled: true
 priority: 10          # tra copie identiche vince la priorità più bassa
-modes: [webdiscovery]  # webdiscovery | subdomains | passwords (default: webdiscovery)
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter (default: webdiscovery)
 type: git             # git | http-index | http | local
 url: https://github.com/danielmiessler/SecLists.git
 branch: master        # facoltativo (default: branch principale)
@@ -234,14 +259,15 @@ paths:
     exclude: ["BurpSuite-ParamMiner/*", "dutch/*"]
     pin: null                     # pin solo per questa voce
     weight: null                  # peso solo per questa voce
-    format: lines                 # lines | first-column | csv | nikto | openapi
+    format: lines                 # lines | first-column | csv | nikto | openapi | params
     # prefix: "~"  column: 1  encoding: latin-1  space_to: "-"  variables: db_variables  (opzioni di lettura)
 ```
 
 `count: folder` fa votare una sola volta ogni cartella di primo livello (es. una webapp con decine
 di liste per versione); `count: source` una volta per l'intera sorgente. `format` legge file non
 banali: `first-column`/`csv` (liste `parola conteggio`), `nikto` (il db dei check, con le macro
-`@CGIDIRS` espanse), `openapi` (Swagger/kiterunner → parte statica delle route).
+`@CGIDIRS` espanse), `openapi` (Swagger/kiterunner → parte statica delle route),
+`params` (solo il nome del parametro: `?id={payload}` → `id`, `debug=1` → `debug`).
 
 Altri tipi di sorgente:
 
@@ -276,6 +302,7 @@ res.cached                        # True se la build esisteva già
 
 wl.subdomains().files["easy"]
 wl.passwords(sizes={"medium": "500k"}).files["medium"]
+wl.parameter().files["easy"]
 wl.build("webdiscovery", min_scores={"easy": 25})   # forma generica: build(mode, **opzioni)
 ```
 
@@ -289,6 +316,7 @@ Altri metodi: `update()`, `index(mode)`, `stats(mode)`, `simulate_tiers(mode)`, 
 w44 -q webdiscovery --json                # manifest JSON su stdout, log su stderr
 w44 -q webdiscovery --paths               # easy<TAB>/percorso/easy.txt  (una riga per tier)
 w44 -q subdomains --paths
+w44 -q parameter --paths
 
 # esempio con ffuf
 eval "$(w44 -q webdiscovery --paths | awk -F'\t' '{print toupper($1)"="$2}')"

@@ -1,0 +1,12 @@
+name: parameter-assetnote
+description: "Assetnote - httparchive_parameters_top_1m (parametri da HTTPArchive)"
+homepage: https://wordlists.assetnote.io/
+enabled: true
+priority: 20
+modes: [parameter]
+type: http-index
+index_format: assetnote
+indexes:
+  - https://raw.githubusercontent.com/assetnote/wordlists/master/data/automated.json
+include: ["httparchive_parameters_*"]
+format: params

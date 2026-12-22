@@ -1,0 +1,14 @@
+name: parameter-parampampam
+description: "Bo0oM/ParamPamPam - params, params_big (liste dello scanner ParamPamPam)"
+homepage: https://github.com/Bo0oM/ParamPamPam
+enabled: true
+priority: 50
+modes: [parameter]
+type: git
+url: https://github.com/Bo0oM/ParamPamPam.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: params.txt
+  - path: params_big.txt

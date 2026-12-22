@@ -1,0 +1,13 @@
+name: parameter-insightglacier
+description: "insightglacier/Dictionary-Of-Pentesting - HTTP/parameter.txt"
+homepage: https://github.com/insightglacier/Dictionary-Of-Pentesting
+enabled: true
+priority: 70
+modes: [parameter]
+type: git
+url: https://github.com/insightglacier/Dictionary-Of-Pentesting.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: HTTP/parameter.txt

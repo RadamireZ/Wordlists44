@@ -1,0 +1,13 @@
+name: parameter-bruteforce-lists
+description: "random-robbie/bruteforce-lists - params.txt"
+homepage: https://github.com/random-robbie/bruteforce-lists
+enabled: true
+priority: 70
+modes: [parameter]
+type: git
+url: https://github.com/random-robbie/bruteforce-lists.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: params.txt

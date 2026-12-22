@@ -1,0 +1,15 @@
+name: parameter-arjun
+description: "s0md3v/Arjun - arjun/db small/medium/large (liste dello scanner Arjun)"
+homepage: https://github.com/s0md3v/Arjun
+enabled: true
+priority: 20
+modes: [parameter]
+type: git
+url: https://github.com/s0md3v/Arjun.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: arjun/db/small.txt
+  - path: arjun/db/medium.txt
+  - path: arjun/db/large.txt

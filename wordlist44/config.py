@@ -15,7 +15,7 @@ TIER_NAMES = ("easy", "medium", "hard", "impossible")
 PIN_TIERS = TIER_NAMES[:3]
 SOURCE_TYPES = ("git", "http-index", "http", "local")
 # gobuster-style modes: each generates its own kind of list from its own sources + index
-MODES = ("webdiscovery", "subdomains", "passwords")
+MODES = ("webdiscovery", "subdomains", "passwords", "parameter")
 DEFAULT_MODE = "webdiscovery"
 
 DEFAULTS: dict[str, Any] = {
@@ -65,6 +65,12 @@ DEFAULTS: dict[str, Any] = {
             "tiers": {"easy": {"max_words": 10000}, "medium": {"max_words": 200000},
                       "hard": {"max_words": 2000000}, "impossible": {}},
             # passwords are rarely re-typed as paths: keep them verbatim
+            "normalize": {"strip_scheme": False, "stem_counts": False},
+        },
+        "parameter": {
+            "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
+                      "hard": {"max_words": 200000}, "impossible": {}},
+            # parameter names are case-sensitive and "user.name" is not a file with an extension
             "normalize": {"strip_scheme": False, "stem_counts": False},
         },
     },
@@ -165,7 +171,7 @@ def validate_tiers(tiers: dict) -> None:
         t["min_score"] = None if ms in (None, "") else float(ms)
 
 
-FORMATS = ("lines", "first-column", "csv", "nikto", "openapi")
+FORMATS = ("lines", "first-column", "csv", "nikto", "openapi", "params")
 
 # per-path options; a source can set them at top level as defaults for all its paths
 PATH_DEFAULTS = {

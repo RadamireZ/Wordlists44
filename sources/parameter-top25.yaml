@@ -1,0 +1,18 @@
+name: parameter-top25
+description: "lutfumertceylan/top25-parameter - top 25 parametri per SQLi, LFI, RCE, SSRF, XSS, open redirect"
+homepage: https://github.com/lutfumertceylan/top25-parameter
+enabled: true
+priority: 50
+modes: [parameter]
+type: git
+url: https://github.com/lutfumertceylan/top25-parameter.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: SQLi-parameters.txt
+  - path: lfi-parameters.txt
+  - path: openredirect-parameters.txt
+  - path: rce-paramaters-get-based.txt
+  - path: ssrf-parameters.txt
+  - path: xss-parameters.txt

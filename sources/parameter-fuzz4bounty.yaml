@@ -1,0 +1,14 @@
+name: parameter-fuzz4bounty
+description: "0xPugal/fuzz4bounty - discovery/parameter, parameters-names"
+homepage: https://github.com/0xPugal/fuzz4bounty
+enabled: true
+priority: 60
+modes: [parameter]
+type: git
+url: https://github.com/0xPugal/fuzz4bounty.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: discovery/parameter.txt
+  - path: discovery/parameters-names.txt

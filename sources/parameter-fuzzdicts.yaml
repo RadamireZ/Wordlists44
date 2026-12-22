@@ -1,0 +1,17 @@
+name: parameter-fuzzdicts
+description: "TheKingOfDuck/fuzzDicts - paramDict (AllParam, parameter, burp, vars) + top parametri RCE"
+homepage: https://github.com/TheKingOfDuck/fuzzDicts
+enabled: true
+priority: 50
+modes: [parameter]
+type: git
+url: https://github.com/TheKingOfDuck/fuzzDicts.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: paramDict/AllParam.txt
+  - path: paramDict/parameter.txt
+  - path: paramDict/burp.txt
+  - path: paramDict/vars.txt
+  - path: rcePayloads/Top-46-RCE-Parameters.txt

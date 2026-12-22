@@ -1,0 +1,13 @@
+name: parameter-bl4de
+description: "bl4de/dictionaries - urlparams.txt"
+homepage: https://github.com/bl4de/dictionaries
+enabled: true
+priority: 70
+modes: [parameter]
+type: git
+url: https://github.com/bl4de/dictionaries.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: urlparams.txt

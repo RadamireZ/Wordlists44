@@ -2,10 +2,10 @@
 
 Censimento fatto il 14/12/2026 (aggiornato il 22/12/2026) con la search API di GitHub e un
 controllo dei file di ogni repo. ★ = stelle, "push" = ultimo commit. Ogni repo usata ha il suo
-YAML in `sources/`, con `modes:` che dice a quale/i dei tre mode appartiene.
+YAML in `sources/`, con `modes:` che dice a quale/i dei quattro mode appartiene.
 
 Le sezioni A–C sono le repo del mode **webdiscovery** (path / content discovery). I mode
-**subdomains** e **passwords** hanno le loro repo nella sezione D. Il tool è un puro
+**subdomains**, **passwords** e **parameter** hanno le loro repo nella sezione D. Il tool è un puro
 aggregatore: non genera parole (niente permutazioni, parole simili o dizionari di lingua).
 
 ## A. Usate di default (`enabled: true`)
@@ -121,3 +121,30 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | passwords-ignis | [ignis-sec/Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public) | `wordlists/ignis-{1K,10K,100K,1M}.txt` (da analisi di breach, ordinate per frequenza) |
 | passwords-rockyou2025 | [josuamarcelc/common-password-list](https://github.com/josuamarcelc/common-password-list) | rockyou in chiaro (`rockyou_1/2.txt`) + split aggiornati 2025 (`rockyou_2025_0*.txt`); SecLists lo spedisce solo come `.tar.gz` che non leggiamo |
 | passwords-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | `Real-Passwords/Top{1575,12Thousand,304Thousand}-probable-v2.txt` (ordinate per probabilità) |
+
+### Mode `parameter` (nomi di parametri HTTP, per `?FUZZ=valore`)
+
+Tutte lette con `format: params` (tiene solo il nome: `?id={payload}` → `id`).
+
+| YAML | Repo | ★ | cosa prende |
+|---|---|---:|---|
+| parameter-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) | 75.5k | burp-parameter-names, url-params (top 55 app) |
+| parameter-assetnote | [assetnote/wordlists](https://wordlists.assetnote.io/) (CDN) | 1.8k | httparchive_parameters_top_1m (parametri da HTTPArchive) |
+| parameter-arjun | [s0md3v/Arjun](https://github.com/s0md3v/Arjun) | 6.5k | arjun/db small/medium/large (liste dello scanner Arjun) |
+| parameter-param-miner | [PortSwigger/param-miner](https://github.com/PortSwigger/param-miner) | 1.5k | resources: params, assetnote-params, wafparams (estensione Burp) |
+| parameter-samlists | [the-xentropy/samlists](https://github.com/the-xentropy/samlists) | 662 | sam-cc-parameters mixedcase (da Common Crawl, ordinata per frequenza) |
+| parameter-auto-wordlists | [carlospolop/Auto_Wordlists](https://github.com/carlospolop/Auto_Wordlists) | 1.4k | http_params_realworld (~350k parametri osservati) |
+| parameter-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | paramDict (AllParam, parameter, burp, vars) + top parametri RCE |
+| parameter-parampampam | [Bo0oM/ParamPamPam](https://github.com/Bo0oM/ParamPamPam) | 274 | params, params_big (liste dello scanner ParamPamPam) |
+| parameter-parameth | [maK-/parameth](https://github.com/maK-/parameth) | 1.4k | lists/ (backslash-powered-scanner, wordpress, typo3, symfony) |
+| parameter-fuzz4bounty | [0xPugal/fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) | 997 | discovery/parameter, parameters-names |
+| parameter-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | 9.0k | CommonDebugParamNames (parametri di debug) |
+| parameter-top25 | [lutfumertceylan/top25-parameter](https://github.com/lutfumertceylan/top25-parameter) | 1.9k | top 25 parametri per SQLi, LFI, RCE, SSRF, XSS, open redirect |
+| parameter-web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | 2.8k | parametri per vulnerabilità (upload, jsonp, redirect, sqli) + Top100 |
+| parameter-nu11pointer | [nu11pointer/fuzzlists](https://github.com/nu11pointer/fuzzlists) | 106 | Fuzzing/params, params_open_redirect |
+| parameter-bruteforce-lists | [random-robbie/bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) | 1.5k | params.txt |
+| parameter-xajkep | [xajkep/wordlists](https://github.com/xajkep/wordlists) | 956 | discovery/parameters_mix, parameters_actions |
+| parameter-bl4de | [bl4de/dictionaries](https://github.com/bl4de/dictionaries) | 256 | urlparams.txt |
+| parameter-insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | 2.1k | HTTP/parameter.txt |
+
+> Non aggiunte perché copie: **OctaYus**, **orwagodfather** e **bl4de `urlparams_medium`** (= Arjun large); **bl4de `urlparams_large`** (= samlists lowercase); **HacktivistRO** e **whiteknight7** (= lista backslash-powered-scanner di parameth); **7dog7/bottleneckOsmosis** (= insightglacier `parameter.txt`). Scartate per il contenuto: **OneListForAll `parameters_*`** (file con dati binari, URL e dork), **insightglacier `httparchive_parameters`** (versione 2020 di quella Assetnote), **fuzzDicts `dir/js/php.txt`** (nomi di file e cartelle).

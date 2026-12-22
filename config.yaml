@@ -110,6 +110,14 @@ modes:
     normalize:                 # le password non sono path: tienile come sono
       strip_scheme: false
       stem_counts: false
+  parameter:
+    tiers:
+      easy: {max_words: 2000}
+      medium: {max_words: 20000}
+      hard: {max_words: 200000}
+    normalize:                 # userId e userid sono parametri diversi; user.name non è un file
+      strip_scheme: false
+      stem_counts: false
 
 build:
   auto_update_missing: true    # al primo build scarica le sorgenti mai scaricate

@@ -145,6 +145,18 @@ def _iter_openapi(path: Path) -> Iterator[str]:
             yield from _scan_openapi(f)
 
 
+_PARAM_RE = re.compile(r"[?&]*([^\s=&?{}]+)(?:[={]|$)")
+
+
+def _iter_params(text: str) -> Iterator[str]:
+    """Parameter names: ?id={payload}, debug=1, cmd{payload} and plain id -> id, debug, cmd, id.
+    Lines that are not a single parameter (titles, sentences) are dropped."""
+    for line in text.splitlines():
+        m = _PARAM_RE.match(line.strip())
+        if m:
+            yield m.group(1)
+
+
 def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
     """Raw entries of a file according to its format (before normalization)."""
     opts = opts or {}
@@ -174,6 +186,8 @@ def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
                 yield row[col]
     elif fmt == "nikto":
         yield from _iter_nikto(text, opts)
+    elif fmt == "params":
+        yield from _iter_params(text)
     else:
         raise ValueError(f"format sconosciuto: {fmt}")
 

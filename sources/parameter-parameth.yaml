@@ -1,0 +1,14 @@
+name: parameter-parameth
+description: "maK-/parameth - lists/ (backslash-powered-scanner, wordpress, typo3, symfony)"
+homepage: https://github.com/maK-/parameth
+enabled: true
+priority: 50
+modes: [parameter]
+type: git
+url: https://github.com/maK-/parameth.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: lists
+    exclude: ["all.txt"]     # unione delle altre (identica a bl4de urlparams.txt)

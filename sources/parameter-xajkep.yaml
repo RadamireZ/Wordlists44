@@ -1,0 +1,14 @@
+name: parameter-xajkep
+description: "xajkep/wordlists - discovery/parameters_mix, parameters_actions"
+homepage: https://github.com/xajkep/wordlists
+enabled: true
+priority: 70
+modes: [parameter]
+type: git
+url: https://github.com/xajkep/wordlists.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: discovery/parameters_mix.txt
+  - path: discovery/parameters_actions.txt

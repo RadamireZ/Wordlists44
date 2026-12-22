@@ -234,6 +234,11 @@ class TestModes(unittest.TestCase):
               "name: subs\ntype: local\nroot: lists/subs\nmodes: [subdomains]\n")
         write(self.home / "lists/pw/common.txt", "password\n123456\nqwerty\nadmin\n")
         write(self.home / "sources/pw.yaml", "name: pw\ntype: local\nroot: lists/pw\nmodes: [passwords]\n")
+        write(self.home / "lists/par/names.txt", "# c\nid\nuserId\nuserid\nuser.name\nitems[]\n")
+        write(self.home / "lists/par/top.txt",
+              "Top 25 Parameters\n\n?id={payload}\n&page=\ncmd{payload}\ndebug=true\n")
+        write(self.home / "sources/par.yaml",
+              "name: par\ntype: local\nroot: lists/par\nmodes: [parameter]\nformat: params\n")
         self.wl = Wordlist44(self.home)
 
     def tearDown(self):
@@ -246,7 +251,7 @@ class TestModes(unittest.TestCase):
         return out
 
     def test_modes_isolated(self):
-        self.assertEqual(set(self.wl.modes()), {"webdiscovery", "subdomains", "passwords"})
+        self.assertEqual(set(self.wl.modes()), {"webdiscovery", "subdomains", "passwords", "parameter"})
         cwords = {ln.split("\t")[3] for ln in
                   (self.wl.index("webdiscovery"), self.wl.scores_path("webdiscovery").read_text())[1].splitlines()}
         swords = {ln.split("\t")[3] for ln in
@@ -270,6 +275,13 @@ class TestModes(unittest.TestCase):
         allw = self.words(res)
         self.assertLessEqual({"password", "123456", "qwerty", "admin"}, set(allw))
         self.assertTrue(res.out_dir.name.startswith("passwords"))
+
+    def test_parameter(self):
+        res = self.wl.parameter()
+        # case kept, no stem of user.name, names extracted from ?x= lines, title line dropped
+        self.assertEqual(set(self.words(res)),
+                         {"id", "userId", "userid", "user.name", "items[]", "page", "cmd", "debug"})
+        self.assertEqual(lines(res.files["easy"])[0], "id")      # in both files -> first
 
 
 class TestUnits(unittest.TestCase):

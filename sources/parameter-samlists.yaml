@@ -1,0 +1,13 @@
+name: parameter-samlists
+description: "the-xentropy/samlists - sam-cc-parameters mixedcase (da Common Crawl, ordinata per frequenza)"
+homepage: https://github.com/the-xentropy/samlists
+enabled: true
+priority: 30
+modes: [parameter]
+type: git
+url: https://github.com/the-xentropy/samlists.git
+branch: main
+sparse: true
+format: params
+paths:
+  - path: sam-cc-parameters-mixedcase-all.txt
