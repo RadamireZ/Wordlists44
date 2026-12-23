@@ -7,17 +7,19 @@ weight 0, so mirrored lists don't inflate the score.
 Pinned lists with weight 0 (the custom/ folders) stay out: the builder places their words, so
 editing them never means counting everything again.
 
-Output: data/index/scores.tsv sorted by rank, columns:
+Output: data/index/<mode>/scores.tsv sorted by rank, columns:
     score  repos  minpos  word  files
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import heapq
 import multiprocessing
 import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 from collections import Counter
@@ -30,7 +32,7 @@ from .normalize import Normalizer
 from .sources import FileEntry, collect_files, data_dir, source_state
 from .util import BlockWriter, W44Error, log, read_json, sha1_json, sort_env, write_json
 
-INDEX_VERSION = 4
+INDEX_VERSION = 5
 SKETCH_K = 128
 MASK64 = (1 << 64) - 1
 # rank: score desc, number of repos desc, best position asc, word (bytes) asc
@@ -76,10 +78,18 @@ def fingerprint(cfg: dict, entries: list[FileEntry]) -> str:
     })
 
 
+def _die_with_parent() -> None:
+    """Workers inherit data/.lock: if w44 is killed they must go too, or the next w44 waits forever."""
+    prctl = getattr(ctypes.CDLL(None), "prctl", None)  # Linux only
+    if prctl:
+        prctl(1, signal.SIGKILL)  # 1 = PR_SET_PDEATHSIG
+
+
 def _pool(cfg: dict) -> ProcessPoolExecutor:
     # fork: the default of Python 3.14 (forkserver) runs the caller's script again in every worker,
     # and a script without `if __name__ == "__main__"` would then wait forever for data/.lock
-    return ProcessPoolExecutor(max_workers=workers(cfg), mp_context=multiprocessing.get_context("fork"))
+    return ProcessPoolExecutor(max_workers=workers(cfg), mp_context=multiprocessing.get_context("fork"),
+                               initializer=_die_with_parent)
 
 
 def _process_file(args):
@@ -93,14 +103,14 @@ def _process_file(args):
     bufs: list[list[str]] = [[] for _ in range(parts)]
     blake = hashlib.blake2b
     for w, i in words.items():
-        h = int.from_bytes(blake(w.encode(), digest_size=8).digest(), "little")
+        h = int.from_bytes(blake(w.encode("utf-8", "surrogateescape"), digest_size=8).digest(), "little")
         hashes.append(h)
         bufs[h % parts].append(f"{w}\t{fid}\t{i}\n")
     written = []
     for p, buf in enumerate(bufs):
         if buf:
             with open(f"{out_prefix}.{p}.tsv", "wb") as f:
-                f.write("".join(buf).encode())
+                f.write("".join(buf).encode("utf-8", "surrogateescape"))
             written.append(p)
     return {"fid": fid, "lines": nlines, "words": len(words), "error": None, "parts": written,
             "set_hash": f"{sum(hashes) & MASK64:016x}-{len(hashes)}",
@@ -248,7 +258,7 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
         files_meta.append(fm)
         if r["error"] or not r["words"]:
             fm["status"] = f"skipped ({r['error'] or 'vuoto'})"
-            if r["error"] not in (None, "binary"):
+            if r["error"]:
                 log.warning("%s:%s saltato: %s", e.source, e.rel, r["error"])
             continue
         if sc.get("dedupe_identical", True) and r["set_hash"] in by_hash:
@@ -303,6 +313,7 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
                         + [j[5] for j in jobs], env=env, capture_output=True, text=True)
     if p2.returncode != 0:
         raise W44Error(f"sort (ranking) fallito: {p2.stderr}")
+    meta_path(home, cfg, mode).unlink(missing_ok=True)  # if interrupted here, the old one would not match
     os.replace(final_tmp, scores_path(home, cfg, mode))
 
     per_src: dict[str, dict] = {}

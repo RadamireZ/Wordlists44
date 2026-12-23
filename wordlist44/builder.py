@@ -39,7 +39,7 @@ class BuildOptions:
 
 
 def output_root(home: Path, cfg: dict) -> Path:
-    p = Path(cfg["paths"]["output"])
+    p = Path(cfg["paths"]["output"]).expanduser()
     return p if p.is_absolute() else home / p
 
 
@@ -72,9 +72,11 @@ def load_pins(entries: list[FileEntry], nz: Normalizer) -> dict[bytes, int]:
     pins: dict[bytes, int] = {}
     for e in entries:
         t = TIER_NAMES.index(e.pin)
-        words, _, _ = nz.file_words(e.path, e.opts, stems=False)  # only the words of the list
+        words, _, err = nz.file_words(e.path, e.opts, stems=False)  # only the words of the list
+        if err:
+            log.warning("%s:%s saltato: %s", e.source, e.rel, err)
         for w in words:
-            b = w.encode()
+            b = w.encode("utf-8", "surrogateescape")
             if pins.get(b, 99) > t:
                 pins[b] = t
     return pins
@@ -147,6 +149,8 @@ def _split(spath: Path, tiers: dict, pins: dict[bytes, int], tmp: Path) -> tuple
         with open(spath, "rb") as f:
             while line := f.readline():
                 s_, _r, _p, wb, _n = line[:-1].split(b"\t")
+                if b"%EXT%" in wb:  # not written in the output: must not use up a place in the tier
+                    continue
                 score = float(s_)
                 while cur < 3 and ((max_w[cur] is not None and natural[cur] >= max_w[cur])
                                    or (min_s[cur] is not None and score < min_s[cur])):
@@ -165,7 +169,8 @@ def _split(spath: Path, tiers: dict, pins: dict[bytes, int], tmp: Path) -> tuple
             with open(spath, "rb") as rf:
                 rf.seek(offset)
                 if not pins:
-                    subprocess.run(["cut", "-f4"], stdin=rf, stdout=base_files[3], check=True)
+                    if subprocess.run(["cut", "-f4"], stdin=rf, stdout=base_files[3]).returncode:
+                        raise W44Error("cut fallito")
                 else:
                     proc = subprocess.Popen(["cut", "-f4"], stdin=rf, stdout=subprocess.PIPE)
                     out3 = bases[3]
@@ -210,7 +215,7 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
         "normalize": cfg["normalize"],
     })
     out_root = output_root(home, cfg)
-    out_dir = Path(opts.out) if opts.out else out_root / f"{_slug(bmode)}-{key[:8]}"
+    out_dir = Path(opts.out).expanduser() if opts.out else out_root / f"{_slug(bmode)}-{key[:8]}"
     out_dir = out_dir if out_dir.is_absolute() else (Path.cwd() / out_dir)
     mpath = out_dir / "manifest.json"
     old = read_json(mpath)
@@ -218,7 +223,8 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
             and all(Path(p).is_file() for p in old.get("files", {}).values())):
         log.info("build già presente: %s", out_dir)
         old["cached"] = True
-        _link_latest(out_root, out_dir)
+        if not opts.out:
+            _link_latest(out_root, out_dir)
         return old
 
     log.info("preparazione build...")
@@ -227,7 +233,7 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
         log.info("liste pinnate: %s parole", f"{len(pins):,}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    tmp = out_dir / ".tmp"
+    tmp = out_dir / ".w44-tmp"  # --out may be a folder of the user: never touch a .tmp of theirs
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir()
     try:
@@ -278,8 +284,6 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
 
 def _link_latest(out_root: Path, out_dir: Path) -> None:
     try:
-        if out_dir.parent.resolve() != out_root.resolve():
-            return
         link = out_root / "latest"
         tmp = out_root / ".latest.tmp"
         if tmp.is_symlink() or tmp.exists():

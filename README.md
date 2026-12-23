@@ -91,11 +91,12 @@ Prima di contarla, ogni riga passa per pochi passaggi (in `config.yaml` → `nor
 4. **lowercase** se attivo — forzato solo per `subdomains` (il DNS è case-insensitive).
 
 Nient'altro: slash, spazi interni, lunghezza, caratteri non-ASCII **non** vengono toccati (le righe
-passano come sono). Una riga con un TAB viene scartata: l'indice è un TSV e un TAB la
-corromperebbe. Password e parametri tengono anche lo schema (`strip_scheme: false`).
+passano come sono, anche con byte non UTF-8, es. i path cinesi in GBK). Una riga con un TAB viene
+scartata: l'indice è un TSV e un TAB la corromperebbe. Lo stesso vale per i byte NUL. Password e
+parametri tengono anche lo schema (`strip_scheme: false`).
 
 Conteggio dello **stem**: un file con `index.php` conta anche per `index` (`stem_counts`,
-disattivato per password e parametri). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
+solo in webdiscovery). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
 
 ## Le dimensioni dei 4 file
 
@@ -359,6 +360,7 @@ exclude: ["*subdomains*"]
 type: http                        # file singoli
 files:
   - url: https://example.org/list.txt
+    name: example.txt             # facoltativo; serve se due URL finiscono con lo stesso nome
 ---
 type: local                       # cartella sul disco (assoluta o relativa al progetto)
 root: /usr/share/dirb/wordlists

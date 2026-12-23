@@ -58,8 +58,9 @@ DEFAULTS: dict[str, Any] = {
         "subdomains": {
             "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
                       "hard": {"max_words": 200000}, "impossible": {}},
-            # DNS is case-insensitive: force lowercase so no SHOP/Acme/ACME variants
-            "normalize": {"lowercase": True},
+            # DNS is case-insensitive: force lowercase so no SHOP/Acme/ACME variants;
+            # "ns.example.org" is not a file with an extension
+            "normalize": {"lowercase": True, "stem_counts": False},
         },
         "passwords": {
             "tiers": {"easy": {"max_words": 10000}, "medium": {"max_words": 200000},
@@ -92,13 +93,13 @@ def mode_cfg(cfg: dict, mode: str) -> dict:
     return merged
 
 
-def deep_merge(base: dict, over: dict) -> dict:
+def deep_merge(base: dict, over: dict | None, where: str = "config.yaml") -> dict:
+    """base with the values of `over` on top; a section left empty in the YAML keeps the defaults."""
+    if over is not None and not isinstance(over, dict):
+        raise W44Error(f"{where}: attesa una sezione (chiave: valore), non {over!r}")
     out = copy.deepcopy(base)
     for k, v in (over or {}).items():
-        if isinstance(v, dict) and isinstance(out.get(k), dict):
-            out[k] = deep_merge(out[k], v)
-        else:
-            out[k] = copy.deepcopy(v)
+        out[k] = deep_merge(out[k], v, f"{where} → {k}") if isinstance(out.get(k), dict) else copy.deepcopy(v)
     return out
 
 
@@ -125,7 +126,7 @@ def load_yaml(path: Path) -> Any:
 def load_config(home: Path) -> dict:
     cfg_path = home / "config.yaml"
     user = load_yaml(cfg_path) if cfg_path.is_file() else {}
-    cfg = deep_merge(DEFAULTS, user or {})
+    cfg = deep_merge(DEFAULTS, user)
     validate_tiers(cfg["tiers"])
     return cfg
 
@@ -296,10 +297,7 @@ def parse_source(raw: dict, file: Path) -> Source:
     if stype == "local" and not src.root:
         raise W44Error(f"{file}: una sorgente local richiede 'root'")
 
-    paths_raw = raw.get("paths")
-    if not paths_raw:
-        paths_raw = [{"path": ""}]
-    for p in paths_raw:
+    for p in _as_list(raw.get("paths")) or [""]:
         if isinstance(p, str):
             p = {"path": p}
         if not isinstance(p, dict):
@@ -333,7 +331,7 @@ def parse_source(raw: dict, file: Path) -> Source:
 
 
 def load_sources(home: Path, cfg: dict) -> list[Source]:
-    sdir = home / cfg["paths"]["sources"]
+    sdir = home / Path(cfg["paths"]["sources"]).expanduser()
     if not sdir.is_dir():
         raise W44Error(f"cartella sorgenti non trovata: {sdir}")
     out: list[Source] = []

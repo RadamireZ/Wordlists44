@@ -1,4 +1,4 @@
-# dirsearch — il dizionario dicc.txt (usa il segnaposto %EXT%: viene sostituito con --ext).
+# dirsearch — il dizionario dicc.txt (le voci col segnaposto %EXT% non finiscono nei 4 file).
 # db/categories/* è una suddivisione dello stesso dizionario: non incluso per non contare doppio.
 name: dirsearch
 description: maurosoria/dirsearch - db/dicc.txt

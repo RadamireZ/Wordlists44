@@ -102,6 +102,7 @@ modes:
       hard: {max_words: 200000}
     normalize:
       lowercase: true           # il DNS è case-insensitive: niente varianti SHOP/Acme/ACME
+      stem_counts: false        # ns.example.org non è un file con estensione
   passwords:
     tiers:
       easy: {max_words: 10000}

@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import stat
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -36,7 +37,7 @@ class FileEntry:
 
 
 def data_dir(home: Path, cfg: dict) -> Path:
-    p = Path(cfg["paths"]["data"])
+    p = Path(cfg["paths"]["data"]).expanduser()
     return p if p.is_absolute() else home / p
 
 
@@ -64,10 +65,11 @@ def _fetch_settings(src: Source) -> str:
 
 def is_fetched(home: Path, cfg: dict, src: Source) -> bool:
     """Downloaded, and with the settings the YAML has now (states without the hash are trusted)."""
-    if src.type == "local":
-        return source_root(home, cfg, src).exists()
+    if not source_root(home, cfg, src).exists():  # never downloaded, or deleted by hand
+        return False
     st = source_state(home, cfg, src)
-    return bool(st.get("version")) and st.get("settings") in (None, _fetch_settings(src))
+    return src.type == "local" or (bool(st.get("version"))
+                                   and st.get("settings") in (None, _fetch_settings(src)))
 
 
 def _now() -> str:
@@ -142,17 +144,26 @@ def _safe_name(name: str) -> str:
     return base
 
 
+_stop = threading.Event()  # set by Ctrl-C, which only reaches the main thread
+
+
+def _pause(attempt: int) -> None:
+    """Wait before a retry (1, 2, 4... seconds); give up after a Ctrl-C."""
+    if _stop.wait(2 ** (attempt - 1) if attempt else 0):
+        raise W44Error("interrotto")
+
+
 def http_get_bytes(url: str, cfg: dict) -> bytes:
     url = _check_url(url)
     last = None
     for attempt in range(cfg["http"]["retries"]):
+        _pause(attempt)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": cfg["http"]["user_agent"]})
             with urllib.request.urlopen(req, timeout=cfg["http"]["timeout"]) as r:
                 return r.read()
         except (OSError, http.client.HTTPException) as e:
             last = e
-            time.sleep(2 ** attempt)
     raise W44Error(f"download fallito {url}: {last}")
 
 
@@ -168,11 +179,15 @@ def download(url: str, dest: Path, prev: dict, cfg: dict) -> tuple[dict, bool]:
     tmp = dest.with_name(dest.name + ".part")
     last = None
     for attempt in range(cfg["http"]["retries"]):
+        _pause(attempt)
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=cfg["http"]["timeout"]) as r:
                 with open(tmp, "wb") as f:
-                    shutil.copyfileobj(r, f, 1 << 20)
+                    while chunk := r.read(1 << 16):
+                        f.write(chunk)
+                        if _stop.is_set():
+                            raise W44Error("interrotto")
                     size = f.tell()
                 if size != int(r.headers.get("Content-Length") or size):
                     raise OSError(f"interrotto a {size} byte su {r.headers['Content-Length']}")
@@ -181,6 +196,7 @@ def download(url: str, dest: Path, prev: dict, cfg: dict) -> tuple[dict, bool]:
                          "last_modified": r.headers.get("Last-Modified"),
                          "size": size}, True)
         except urllib.error.HTTPError as e:
+            e.close()
             if e.code == 304:
                 return prev, False
             if e.code in (401, 403, 404, 410):
@@ -190,7 +206,6 @@ def download(url: str, dest: Path, prev: dict, cfg: dict) -> tuple[dict, bool]:
             last = e
         finally:
             tmp.unlink(missing_ok=True)
-        time.sleep(2 ** attempt)
     raise W44Error(f"download fallito {url}: {last}")
 
 
@@ -233,6 +248,8 @@ def update_http(home: Path, cfg: dict, src: Source) -> dict:
             url = f["url"] if isinstance(f, dict) else str(f)
             name = _safe_name(f.get("name") if isinstance(f, dict) and f.get("name")
                               else urllib.parse.urlsplit(url).path)
+            if wanted.get(name, url) != url:
+                raise W44Error(f"due file diversi si chiamano {name}: danne uno con 'name:'")
             wanted[name] = url
     if not wanted:
         raise W44Error("nessun file selezionato (controlla include/exclude)")
@@ -252,6 +269,8 @@ def update_http(home: Path, cfg: dict, src: Source) -> dict:
             if err:
                 errors.append(err)
             changed |= ch
+    if _stop.is_set():  # a partial download must not look complete at the next run
+        raise W44Error("interrotto")
     for p in root.iterdir():  # files that left the index (e.g. older dated releases)
         if p.is_file() and p.name not in wanted:
             p.unlink()
@@ -300,8 +319,13 @@ def update_source(home: Path, cfg: dict, src: Source) -> dict:
 
 def update_sources(home: Path, cfg: dict, sources: list[Source]) -> list[dict]:
     workers = max(cfg["git"]["parallel"], 1)
+    _stop.clear()
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(lambda s: update_source(home, cfg, s), sources))
+        try:
+            return list(ex.map(lambda s: update_source(home, cfg, s), sources))
+        except KeyboardInterrupt:
+            _stop.set()  # or the downloads in progress would first get all their files
+            raise
 
 
 # ---------------------------------------------------------------- file discovery
@@ -323,7 +347,7 @@ def collect_files(home: Path, cfg: dict, src: Source, src_idx: int) -> tuple[lis
     if not root.exists():
         what = "cartella non trovata" if src.type == "local" else "non ancora scaricata (w44 update)"
         return [], [f"{src.name}: {what}: {root}"]
-    gex = cfg["files"]["exclude"]
+    gex = cfg["files"]["exclude"] or []
     max_size = int(float(cfg["files"]["max_size_mb"]) * 1024 * 1024)
     allow_links = src.type == "local"
     root_res = root.resolve()
@@ -359,7 +383,10 @@ def collect_files(home: Path, cfg: dict, src: Source, src_idx: int) -> tuple[lis
                 st = os.stat(p)
             except OSError:  # broken link
                 continue
-            if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= max_size:
+            if not stat.S_ISREG(st.st_mode) or not st.st_size:
+                continue
+            if st.st_size > max_size:
+                warns.append(f"{src.name}: {rel} saltato: supera files.max_size_mb")
                 continue
             taken.add(p)
             if spec.count == "source":

@@ -3,18 +3,13 @@ from __future__ import annotations
 
 import csv
 import gzip
-import io
 import re
 import tarfile
 import zlib
 from pathlib import Path
-from typing import Iterator
+from typing import Iterable, Iterator
 
 _URL_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*://")
-
-
-class BinaryFile(Exception):
-    pass
 
 
 # ------------------------------------------------------------------ stems
@@ -49,7 +44,7 @@ def _nikto_vars(path: str | None) -> dict[str, list[str]]:
     if not path:
         return out
     try:
-        text = Path(path).read_text(errors="replace")
+        text = Path(path).read_text("utf-8", "surrogateescape")
     except OSError:
         return out
     for line in text.splitlines():
@@ -79,11 +74,11 @@ def _expand_macros(s: str, variables: dict[str, list[str]], names: list[str], li
     return out
 
 
-def _iter_nikto(text: str, opts: dict) -> Iterator[str]:
+def _iter_nikto(lines: Iterable[str], opts: dict) -> Iterator[str]:
     """nikto db_tests: 4th CSV field is the URI, with @CGIDIRS-style macros and a query string."""
     variables = _nikto_vars(opts.get("variables"))
     names = sorted(variables, key=len, reverse=True)
-    for row in csv.reader(io.StringIO(text)):
+    for row in csv.reader(lines):
         if len(row) < 4 or row[0].startswith("#"):
             continue
         for uri in _expand_macros(row[3], variables, names):
@@ -100,7 +95,7 @@ def _is_template(seg: str) -> bool:
 def _route(path: bytes) -> str | None:
     """OpenAPI path -> static part: /api/v1/users/{id} -> api/v1/users,
     /{tenant}/applications -> applications."""
-    segs = [x for x in path.decode("utf-8", "replace").split("/") if x]
+    segs = [x for x in path.decode("utf-8", "surrogateescape").split("/") if x]
     for i, seg in enumerate(segs):
         if _is_template(seg):
             if i:
@@ -149,50 +144,56 @@ def _iter_openapi(path: Path) -> Iterator[str]:
 _PARAM_RE = re.compile(r"[?&]*([^\s=&?{}]+)(?:[={]|$)")
 
 
-def _iter_params(text: str) -> Iterator[str]:
+def _iter_params(lines: Iterable[str]) -> Iterator[str]:
     """Parameter names: ?id={payload}, debug=1, cmd{payload} and plain id -> id, debug, cmd, id.
     Lines that are not a single parameter (titles, sentences) are dropped."""
-    for line in text.splitlines():
+    for line in lines:
         m = _PARAM_RE.match(line.strip())
         if m:
             yield m.group(1)
 
 
 def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
-    """Raw entries of a file according to its format (before normalization)."""
+    """Raw entries of a file according to its format (before normalization). Bytes that are not
+    valid UTF-8 (e.g. Chinese paths in GBK) become surrogates: write the words with the same
+    "surrogateescape" and the original bytes come back."""
     opts = opts or {}
     fmt = opts.get("format") or "lines"
     if fmt == "openapi":
         yield from _iter_openapi(path)
         return
-    data = path.read_bytes()
-    if b"\x00" in data[:8192]:
-        raise BinaryFile()
-    text = data.decode(opts.get("encoding") or "utf-8", "replace").removeprefix("\ufeff")  # BOM
-    if fmt == "lines":
-        yield from text.splitlines()
-    elif fmt == "first-column":
-        col = int(opts.get("column") or 1)
-        for line in text.splitlines():
-            parts = line.split()
-            if len(parts) >= col:
-                yield parts[col - 1]
-    elif fmt == "csv":
-        col = int(opts.get("column") or 1) - 1
-        rows = csv.reader(io.StringIO(text))
-        if opts.get("skip_header"):
-            for row in rows:  # comment lines may come before the header
-                if not (row and row[0].startswith("#")):
-                    break
-        for row in rows:
-            if len(row) > col:
-                yield row[col]
-    elif fmt == "nikto":
-        yield from _iter_nikto(text, opts)
-    elif fmt == "params":
-        yield from _iter_params(text)
-    else:
-        raise ValueError(f"format sconosciuto: {fmt}")
+    with open(path, "rb") as f:
+        nul = sum(chunk.count(b"\0") for chunk in iter(lambda: f.read(1 << 20), b""))
+        if nul > f.tell() // 1000:  # a few dirty lines are not a binary file: norm drops them
+            raise ValueError("binario o UTF-16, non testo UTF-8")
+    # a line ends at \n, \r\n or \r only: str.splitlines() would also cut at \x0b, \x1c, \x85, \u2028...
+    with open(path, encoding=opts.get("encoding") or "utf-8", errors="surrogateescape") as lines:
+        if lines.read(1) != "\ufeff":  # BOM
+            lines.seek(0)
+        if fmt == "lines":
+            yield from lines
+        elif fmt == "first-column":
+            col = int(opts.get("column") or 1)
+            for line in lines:
+                parts = line.split()
+                if len(parts) >= col:
+                    yield parts[col - 1]
+        elif fmt == "csv":
+            col = int(opts.get("column") or 1) - 1
+            rows = csv.reader(lines)
+            if opts.get("skip_header"):
+                for row in rows:  # comment lines may come before the header
+                    if not (row and row[0].startswith("#")):
+                        break
+            for row in rows:
+                if len(row) > col:
+                    yield row[col]
+        elif fmt == "nikto":
+            yield from _iter_nikto(lines, opts)
+        elif fmt == "params":
+            yield from _iter_params(lines)
+        else:
+            raise ValueError(f"format sconosciuto: {fmt}")
 
 
 # ------------------------------------------------------------------ normalizer
@@ -214,10 +215,10 @@ class Normalizer:
             m = _URL_RE.match(s)
             if m:
                 s = s[m.end():]
-        # TSV safety only: a TAB or a newline (multi-line CSV cell) would break the index format
-        if not s or "\t" in s or "\n" in s:
+        # TAB and newline (multi-line CSV cell) would break the index format; NUL is binary junk
+        if not s or "\t" in s or "\n" in s or "\0" in s:
             return None
-        if self.lower:                                  # 11. lowercase (forced for subdomains)
+        if self.lower:                                  # 4. lowercase (forced for subdomains)
             s = s.lower()
         return s
 
@@ -243,8 +244,6 @@ class Normalizer:
                     w = prefix + w
                 if w not in seen:
                     seen[w] = len(seen)
-        except BinaryFile:
-            return {}, 0, "binary"
         except (OSError, ValueError, csv.Error, tarfile.TarError, zlib.error, EOFError) as e:
             return {}, n, f"{type(e).__name__}: {e}"
         if self.stems if stems is None else stems:

@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         wl = Wordlist44(a.home)
         return a.fn(wl, a)
-    except W44Error as e:
+    except (W44Error, OSError) as e:  # OSError: disk full, no permission...
         print(f"errore: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

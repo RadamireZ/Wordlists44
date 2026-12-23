@@ -16,3 +16,4 @@ paths:
   - path: dict
     recursive: true
     include: ["*_short.txt"]
+    exclude: ["parameters_short.txt"]     # nomi di parametri, non path

@@ -14,7 +14,7 @@ aggregatore: non genera parole (niente permutazioni, parole simili o dizionari d
 |---|---|---:|---|---|
 | seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) | 75.3k | 2026-12 | `Discovery/Web-Content` ricorsivo (raft, DirBuster 2.3, common, big, quickhits, combined_*, CMS, api, trickest-robots…), senza parametri/estensioni/content-type/olandese |
 | assetnote | [assetnote/wordlists](https://github.com/assetnote/wordlists) → CDN wordlists-cdn.assetnote.io | 1.8k | 2026-02 | indici automated/manual/technologies: httparchive_directories_1m, apiroutes, php, aspx, jsp, html, cgi, xml, txt; manual php/aspx/jsp/do/html/bak/dot_filenames/xml_filenames, wordlist_* |
-| onelistforall | [six2dez/OneListForAll](https://github.com/six2dez/OneListForAll) | 3.3k | 2026-09 | `dict/*_short` per-tecnologia (esclusi `Payloads/` e i `*_long` fino a 49 MB) |
+| onelistforall | [six2dez/OneListForAll](https://github.com/six2dez/OneListForAll) | 3.3k | 2026-09 | `dict/*_short` per-tecnologia (esclusi `parameters_short`, `Payloads/` e i `*_long` fino a 49 MB) |
 | graphql-wordlist | [Escape-Technologies/graphql-wordlist](https://github.com/Escape-Technologies/graphql-wordlist) | – | 2026 | `wordlists/10k/overallWordlist-10k` (campi/tipi GraphQL = API discovery) |
 | dirsearch | [maurosoria/dirsearch](https://github.com/maurosoria/dirsearch) | 15.2k | 2026-12 | `db/dicc.txt` (con `%EXT%`) |
 | trickest | [trickest/wordlists](https://github.com/trickest/wordlists) | 1.8k | 2026-10 | `inventory/levels` (segmenti di path reali), `robots` |

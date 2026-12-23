@@ -2,27 +2,33 @@
 from __future__ import annotations
 
 import contextlib
+import fcntl
 import gzip
 import http.server
 import io
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import textwrap
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from wordlist44 import W44Error, Wordlist44
+from wordlist44.builder import output_root
 from wordlist44.cli import main
 from wordlist44.indexer import _split_memory
 from wordlist44.normalize import Normalizer, stem_of
 from wordlist44.sources import is_fetched, sparse_patterns
 from wordlist44.config import parse_source, tier_count, _norm_max_words
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def write(p: Path, text: str) -> None:
@@ -136,8 +142,45 @@ class TestIndex(Base):
         script = self.home / "script.py"
         script.write_text(f"from wordlist44 import Wordlist44\nprint(Wordlist44({str(self.home)!r}).index()['total_words'])\n")
         r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30,
-                           env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parent.parent)})
+                           env={**os.environ, "PYTHONPATH": str(ROOT)})
         self.assertGreater(int(r.stdout or 0), 20, r.stderr)
+
+    def test_killed_index_frees_the_lock(self):
+        """kill -9 on w44: the workers must not survive and keep data/.lock."""
+        code = ("import time; from wordlist44 import Wordlist44, indexer\n"
+                f"wl = Wordlist44({str(self.home)!r})\n"
+                "with wl._lock(), indexer._pool(wl.cfg) as ex:\n"
+                "    list(ex.map(time.sleep, [.3, .3])); print('ok', flush=True); time.sleep(60)\n")
+        with subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, cwd=ROOT) as p:
+            self.assertEqual(p.stdout.readline(), b"ok\n")
+            p.kill()
+        with open(self.home / "data/.lock") as f:
+            for _ in range(50):
+                try:
+                    return fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    time.sleep(.1)
+        self.fail("data/.lock ancora occupato")
+
+    def test_interrupted_between_scores_and_meta(self):
+        """The old meta.json must not vouch for the new scores.tsv."""
+        yaml = self.home / "sources/pinned.yaml"
+        old = yaml.read_text()
+        self.wl.index()
+        yaml.write_text(old + "enabled: false\n")
+        with mock.patch("wordlist44.indexer.write_json", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                Wordlist44(self.home).index()
+        yaml.write_text(old)
+        Wordlist44(self.home).index()
+        self.assertIn("\tzz-pinned-word\t", self.wl.scores_path().read_text())
+
+    def test_file_name_not_utf8(self):
+        (self.home / "lists/a" / os.fsdecode(b"perch\xe9.txt")).write_text("parola\n")
+        self.wl.index()
+        done = self.wl.scores_path().stat().st_mtime_ns
+        self.wl.index()                                          # meta.json can be read back
+        self.assertEqual(self.wl.scores_path().stat().st_mtime_ns, done)
 
 
 class TestBuild(Base):
@@ -180,6 +223,27 @@ class TestBuild(Base):
         res = Wordlist44(self.home).build()
         self.assertIn("from-csv", lines(res.files["easy"]))
         self.assertNotIn("9,from-csv", self.all_lines(res))
+
+    def test_placeholders_use_no_place(self):
+        t = self.wl.build(sizes={"medium": 20}).manifest["tiers"]["medium"]
+        self.assertEqual((t["natural"], t["lines"]), (20, 20))
+
+    def test_unreadable_lists_are_reported(self):
+        (self.home / "lists/mine").mkdir()
+        (self.home / "lists/mine/notepad.txt").write_text("gestionale\n", encoding="utf-16")
+        write(self.home / "sources/mine.yaml", "type: local\nroot: lists/mine\npin: easy\nweight: 0\n")
+        with self.assertLogs("wordlist44", "WARNING") as logs:
+            Wordlist44(self.home, {"files": {"max_size_mb": 0.0001}}).build()
+        self.assertRegex("\n".join(logs.output), "(?s)one.txt saltato: supera.*notepad.txt saltato: .*UTF-16")
+
+    def test_out_is_a_folder_of_the_user(self):
+        out = self.home / "output/mia"
+        write(out / ".tmp/mio.txt", "prezioso\n")
+        last = self.wl.build().out_dir.name
+        for cached in (False, True):
+            self.assertEqual(self.wl.build(out=out, sizes={"easy": 1}).cached, cached)
+            self.assertEqual(os.readlink(self.home / "output/latest"), last)
+        self.assertEqual(lines(out / ".tmp/mio.txt"), ["prezioso"])
 
     def test_prune(self):
         """keep_builds is per mode and never touches --out folders, even inside output/."""
@@ -225,6 +289,18 @@ class TestNormalize(Base):
         self.assertIn("with space", corpus)                # spaces kept
         self.assertIn("plain", corpus)
         self.assertNotIn("tab\there", corpus)              # TAB dropped (TSV safety)
+
+    def test_lines_kept_as_they_are(self):
+        """Not UTF-8, odd separators inside a line, a dirty line in the file: only that line is dropped."""
+        good = [b"contrase\xf1a", b"/\xb5\xc7\xc2\xbd", "a\x85b\u2028c".encode(), b"d\x0ce\x1cf"]
+        (self.home / "lists/z/raw.txt").write_bytes(b"\0\1\0junk\n" + b"\r\n".join(good) + b"\n" + b"pad\n" * 1000)
+        (self.home / "lists/z/photo").write_bytes(bytes(range(256)) * 40)
+        with self.assertLogs("wordlist44", "WARNING") as logs:
+            res = self.wl.build()
+        self.assertIn("z:photo saltato", logs.output[0])         # a real binary file
+        got = b"".join(res.files[t].read_bytes() for t in res.files).split(b"\n")
+        self.assertLessEqual(set(good), set(got))
+        self.assertFalse([w for w in got if b"junk" in w])
 
     def test_norm_unit(self):
         nz = Normalizer({"comment_prefixes": ["#"], "strip_scheme": True, "lowercase": False})
@@ -349,8 +425,11 @@ class TestModes(ModesHome):
         self.assertNotIn("www", cwords)
 
     def test_subdomains_lowercase(self):
+        write(self.home / "lists/subs/ns.txt", "ns.example.org\n")
         res = self.wl.subdomains()
         allw = self.words(res)
+        self.assertIn("ns.example.org", allw)
+        self.assertNotIn("ns.example", allw)                        # in no list: .org is not an extension
         self.assertEqual(len(allw), len(set(allw)))
         self.assertLessEqual({"www", "api", "dev", "mail", "admin"}, set(allw))
         self.assertEqual([w for w in allw if w != w.lower()], [])   # nothing upper-case
@@ -371,13 +450,12 @@ class TestModes(ModesHome):
 
     def test_custom_per_mode(self):
         """Shipped *custom.yaml: each mode reads only its own folders, words land in their tier."""
-        root = Path(__file__).resolve().parent.parent
         dirs = {m: f"custom/{m}" for m in self.wl.modes()}
-        for y in (root / "sources").glob("*custom.yaml"):
+        for y in (ROOT / "sources").glob("*custom.yaml"):
             shutil.copy(y, self.home / "sources")
         for m, d in dirs.items():
             for t in ("easy", "medium", "hard"):
-                self.assertTrue((root / d / t).is_dir(), f"{d}/{t}")
+                self.assertTrue((ROOT / d / t).is_dir(), f"{d}/{t}")
                 write(self.home / d / t / "mie.txt", f"# c\n{m}-{t}\n")
         wl = Wordlist44(self.home)
         for m in dirs:
@@ -389,7 +467,7 @@ class TestModes(ModesHome):
 
     def test_custom_no_repetitions(self):
         """A custom word is only in the easiest of its tiers, and adding one doesn't recount anything."""
-        shutil.copy(Path(__file__).resolve().parent.parent / "sources/custom.yaml", self.home / "sources")
+        shutil.copy(ROOT / "sources/custom.yaml", self.home / "sources")
         write(self.home / "custom/webdiscovery/easy/example.txt", "# niente\n")
         sizes = {"easy": 1, "medium": 1, "hard": 1}             # admin, login, index.php | index
         fp = Wordlist44(self.home).webdiscovery(sizes=sizes).manifest["index"]["fingerprint"]
@@ -449,8 +527,25 @@ class TestCLI(ModesHome):
         for args in (["webdiscovery", "--min-score", "easy=abc"], ["webdiscovery", "--easy", "10x"]):
             self.assertEqual(w44(self.home, *args), (1, ""))
         self.assertEqual(w44(self.home / "nope", "stats")[0], 1)
+        self.assertEqual(w44(self.home, "webdiscovery", "-o", "/proc/nope")[0], 1)   # no traceback
         write(self.home / "sources/bad.yaml", "type: local\nroot: x\nencoding: utf-9\n")
         self.assertEqual(w44(self.home, "stats")[0], 1)
+        (self.home / "sources/bad.yaml").unlink()
+        for bad in ("tiers: {easy: 5000}\n", "- tiers\n"):
+            write(self.home / "config.yaml", bad)
+            self.assertEqual(w44(self.home, "stats")[0], 1)
+
+    def test_empty_sections_keep_the_defaults(self):
+        write(self.home / "config.yaml", "index: {workers: 2}\nscoring:\ntiers:\n  easy:\nfiles:\n  exclude:\n")
+        d = json.loads(w44(self.home, "webdiscovery", "--json")[1])
+        self.assertEqual(d["params"]["tiers"]["easy"]["max_words"], 5000)
+
+    @unittest.skipIf(sys.version_info < (3, 11), "PYTHONSAFEPATH")
+    def test_launcher_ignores_modules_in_the_current_folder(self):
+        write(self.home / "cwd/http.py", "raise SystemExit('eseguito')\n")
+        r = subprocess.run([str(ROOT / "bin/w44"), "--home", str(self.home), "-q", "stats"],
+                           cwd=self.home / "cwd", capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class TestFetch(unittest.TestCase):
@@ -460,6 +555,39 @@ class TestFetch(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.home, ignore_errors=True)
+
+    def serve(self, handler) -> str:
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_port}"
+
+    def test_ctrl_c_stops_the_downloads(self):
+        hits = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                if len(hits) == 3:
+                    os.kill(os.getpid(), signal.SIGINT)
+                time.sleep(.1)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"x\n")
+
+            def log_message(self, *a):
+                pass
+
+        old = signal.signal(signal.SIGINT, signal.default_int_handler)      # ignored if run in background
+        self.addCleanup(signal.signal, signal.SIGINT, old)
+        url = self.serve(Handler)
+        write(self.home / "sources/h.yaml", f"type: http\nfiles: [{', '.join(f'{url}/{i}.txt' for i in range(40))}]\n")
+        wl = Wordlist44(self.home)
+        with self.assertRaises(KeyboardInterrupt):
+            wl.update()
+        self.assertLess(len(hits), 20)
+        self.assertFalse(is_fetched(wl.home, wl.cfg, wl.sources[0]))    # a part of the files is not the source
 
     def test_http(self):
         pages, seen = {"/a.txt": b"alfa\n", "/b.txt": b"beta\n", "/cut.txt": b"gamma\ndelta\n"}, []
@@ -477,11 +605,7 @@ class TestFetch(unittest.TestCase):
             def log_message(self, *a):
                 pass
 
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        self.addCleanup(srv.server_close)
-        self.addCleanup(srv.shutdown)
-        url = f"http://127.0.0.1:{srv.server_port}"
+        url = self.serve(Handler)
         yaml = f"type: http\nfiles: [{url}/a.txt, {url}/cut.txt, {url}/gone.txt]\n"
         write(self.home / "sources/h.yaml", yaml)
         wl = Wordlist44(self.home)
@@ -494,6 +618,10 @@ class TestFetch(unittest.TestCase):
                          {"a.txt": pages["/a.txt"], "cut.txt": pages["/cut.txt"]})   # not truncated
         write(self.home / "sources/h.yaml", yaml.replace("gone", "b"))   # edited YAML: fetched again
         self.assertIn("beta", lines(Wordlist44(self.home).webdiscovery().files["easy"]))
+        shutil.rmtree(root)                                      # deleted by hand: downloaded again
+        self.assertIn("beta", lines(Wordlist44(self.home).webdiscovery().files["easy"]))
+        write(self.home / "sources/h.yaml", f"type: http\nfiles: [{url}/a.txt, {url}/altro/a.txt]\n")
+        self.assertIn("name:", Wordlist44(self.home).update()[0]["error"])      # not one over the other
 
     def test_git(self):
         repo = self.home / "repo"
@@ -513,6 +641,12 @@ class TestFetch(unittest.TestCase):
         res = wl.update()[0]
         self.assertTrue(res["ok"] and res["changed"], res)
         self.assertEqual(lines(wl.webdiscovery().files["easy"]), ["beta"])
+        mine = self.home / "mine"                                        # w44 in a git hook of another repo
+        subprocess.run(["git", "init", "-q", str(mine)], check=True)
+        before = (mine / ".git/config").read_text()
+        with mock.patch.dict(os.environ, {"GIT_DIR": str(mine / ".git")}):
+            self.assertTrue(wl.update()[0]["ok"])
+        self.assertEqual((mine / ".git/config").read_text(), before)
 
 
 class TestUnits(unittest.TestCase):
@@ -538,6 +672,7 @@ class TestUnits(unittest.TestCase):
         self.assertEqual(_norm_max_words("20k"), 20000)
         self.assertEqual(_norm_max_words("10%"), "10%")
         self.assertIsNone(_norm_max_words(None))
+        self.assertEqual(_norm_max_words("32.3k"), 32300)               # 32.3 * 1000 = 32299.999...
 
     def test_split_memory(self):
         self.assertEqual(_split_memory("25%", 8), "3%")
@@ -548,6 +683,13 @@ class TestUnits(unittest.TestCase):
     def test_top_level_include_exclude(self):
         src = parse_source({"url": "u", "exclude": ["*.bak"], "paths": ["a", {"path": "b", "exclude": []}]}, Path("x.yaml"))
         self.assertEqual([p.exclude for p in src.paths], [["*.bak"], []])
+
+    def test_paths_as_a_string(self):
+        src = parse_source({"url": "u", "paths": "lists/a.txt"}, Path("x.yaml"))
+        self.assertEqual([p.path for p in src.paths], ["lists/a.txt"])
+
+    def test_home_in_paths(self):
+        self.assertEqual(output_root(Path("/x"), {"paths": {"output": "~/liste"}}), Path.home() / "liste")
 
 
 if __name__ == "__main__":

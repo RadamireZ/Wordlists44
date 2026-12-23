@@ -23,10 +23,15 @@ class CommandError(W44Error):
     pass
 
 
+# git sets these for hooks and aliases: inherited, they would point our git commands at the caller's repo
+_GIT_LOCATION = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+                 "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_SHALLOW_FILE", "GIT_PREFIX")
+
+
 def run(cmd: list[str], cwd: Path | None = None, timeout: float | None = None,
         env: dict | None = None) -> str:
     """Run a command and return stdout; raise CommandError with stderr on failure."""
-    full_env = dict(os.environ)
+    full_env = {k: v for k, v in os.environ.items() if k not in _GIT_LOCATION}
     full_env.setdefault("GIT_TERMINAL_PROMPT", "0")
     if env:
         full_env.update(env)
@@ -89,7 +94,7 @@ def parse_count(value: Any) -> int | None:
         raise W44Error(f"numero non valido: {value!r} (usa es. 5000, 5k, 1.5m)")
     n = float(m.group(1))
     mult = {"": 1, "k": 1_000, "m": 1_000_000}[m.group(2).lower()]
-    return int(n * mult)
+    return round(n * mult)  # int() would turn 32.3k into 32299
 
 
 def human_bytes(n: int) -> str:
@@ -108,7 +113,7 @@ def sha1_json(obj: Any) -> str:
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".part")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=str) + "\n")
+    tmp.write_text(json.dumps(data, indent=2, default=str) + "\n")  # ASCII: file names may not be UTF-8
     os.replace(tmp, path)
 
 
@@ -136,7 +141,6 @@ class BlockWriter:
         self.f = f
         self.buf: list[bytes] = []
         self.limit = block_lines
-        self.lines = 0
 
     def add(self, line: bytes) -> None:
         self.buf.append(line)
@@ -146,7 +150,6 @@ class BlockWriter:
     def flush(self) -> None:
         if self.buf:
             self.f.write(b"".join(self.buf))
-            self.lines += len(self.buf)
             self.buf.clear()
 
 
