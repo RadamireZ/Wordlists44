@@ -1,0 +1,15 @@
+name: bbfuzzing
+description: reewardius/bbFuzzing.txt - bbFuzzing, fuzzing, iis, top (molti .git/config e .env in sottocartelle)
+homepage: https://github.com/reewardius/bbFuzzing.txt
+enabled: true
+priority: 75
+modes: [webdiscovery]
+type: git
+url: https://github.com/reewardius/bbFuzzing.txt.git
+branch: main
+sparse: true
+paths:
+  - path: bbFuzzing.txt
+  - path: fuzzing.txt
+  - path: iis.txt
+  - path: top.txt

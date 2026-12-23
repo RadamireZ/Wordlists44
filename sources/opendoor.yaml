@@ -1,0 +1,12 @@
+name: opendoor
+description: stanislav-web/OpenDoor - data/directories.dat (path dello scanner OpenDoor, pannelli admin compresi)
+homepage: https://github.com/stanislav-web/OpenDoor
+enabled: true
+priority: 75
+modes: [webdiscovery]
+type: git
+url: https://github.com/stanislav-web/OpenDoor.git
+branch: master
+sparse: true
+paths:
+  - path: data/directories.dat

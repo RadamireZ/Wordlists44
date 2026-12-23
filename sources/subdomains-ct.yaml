@@ -1,0 +1,19 @@
+name: subdomains-ct
+description: internetwache/CT_subdomains - top-100/1000/10000/100000 (label da Certificate Transparency, per frequenza)
+homepage: https://github.com/internetwache/CT_subdomains
+enabled: true
+priority: 40
+modes: [subdomains]
+type: git
+url: https://github.com/internetwache/CT_subdomains.git
+branch: master
+sparse: true
+# righe "conteggio,label"
+format: csv
+column: 2
+skip_header: true
+paths:
+  - path: top-100.txt
+  - path: top-1000.txt
+  - path: top-10000.txt
+  - path: top-100000.txt

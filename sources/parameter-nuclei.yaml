@@ -1,0 +1,13 @@
+name: parameter-nuclei
+description: projectdiscovery/nuclei-templates - helpers/wordlists/params.txt
+homepage: https://github.com/projectdiscovery/nuclei-templates
+enabled: true
+priority: 40
+modes: [parameter]
+type: git
+url: https://github.com/projectdiscovery/nuclei-templates.git
+branch: main
+sparse: true
+format: params
+paths:
+  - path: helpers/wordlists/params.txt

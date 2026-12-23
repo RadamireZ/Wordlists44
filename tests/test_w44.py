@@ -201,6 +201,9 @@ class TestFormats(Base):
         write(self.home / "sources/g.yaml", "name: g\ntype: local\nroot: lists/g\ncount: folder\n")
         write(self.home / "lists/w/sp.txt", "abano terme\n")
         write(self.home / "sources/w.yaml", "name: w\ntype: local\nroot: lists/w\nspace_to: '-'\n")
+        write(self.home / "lists/c/top.txt", "# Generated 2021\nn,label\n9,ct-www\n5,ct-mail\n")
+        write(self.home / "sources/c.yaml", "name: c\ntype: local\nroot: lists/c\nformat: csv\n"
+              "column: 2\nskip_header: true\n")
         self.wl = Wordlist44(self.home)
 
     def corpus(self):
@@ -214,6 +217,11 @@ class TestFormats(Base):
                   "/adm/login.php", "api/v1/users", "apps", "health", "~root", "~bob", "/etc/shadow",
                   "../../../etc/passwd", "abano-terme"):  # slashes/traversal kept now; space_to applied
             self.assertIn(w, c)
+
+    def test_csv_header_after_comment(self):
+        c = self.corpus()
+        self.assertEqual((c.get("ct-www"), c.get("ct-mail")), (1, 1))
+        self.assertNotIn("label", c)
 
     def test_stems(self):
         c = self.corpus()

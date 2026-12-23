@@ -182,7 +182,7 @@ PATH_DEFAULTS = {
     "weight": None,
     "format": "lines",     # how to read the file (see FORMATS)
     "column": 1,           # first-column/csv: which column (1 = first)
-    "skip_header": False,  # csv: skip the first row
+    "skip_header": False,  # csv: skip the header (and any # comment lines before it)
     "encoding": "utf-8",   # e.g. latin-1 for old dictionaries
     "prefix": "",          # added in front of every entry (e.g. "~" for Apache user dirs)
     "variables": None,     # nikto: db_variables file with the @MACRO definitions

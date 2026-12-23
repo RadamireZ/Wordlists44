@@ -117,16 +117,17 @@ mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
-mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subdomains, **5** passwords, **18** parameter
+mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subdomains, **7** passwords, **19** parameter
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
-<summary><b>webdiscovery</b> — 46 sorgenti</summary>
+<summary><b>webdiscovery</b> — 48 sorgenti</summary>
 
 - [api-documentation-wordlist](https://github.com/z5jt/API-documentation-Wordlist) — endpoint di documentazione API (swagger, openapi...)
 - [api-wordlist](https://github.com/chrislockard/api_wordlist) — API seen in wild, common paths, objects, actions
 - [assetnote](https://wordlists.assetnote.io/) — Assetnote automated + manual + technologies (httparchive_*, php, aspx, jsp, html, ...)
 - [auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — http dirs/api routes realworld
+- [bbfuzzing](https://github.com/reewardius/bbFuzzing.txt) — bbFuzzing, fuzzing, iis, top (molti `.git/config` e `.env` in sottocartelle)
 - [bl4de-dictionaries](https://github.com/bl4de/dictionaries) — admin panels, starter, wordlist
 - [bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — file per estensione, config, backup, tecnologie
 - [commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — wordswithext + routes
@@ -156,6 +157,7 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subd
 - [nu11pointer-fuzzlists](https://github.com/nu11pointer/fuzzlists) — Discovery (paths, file leaked, well-known)
 - [octayus](https://github.com/OctaYus/Wordlists) — fuzz_wordlist, wordlist, jsp, api, graphql, nextjs
 - [onelistforall](https://github.com/six2dez/OneListForAll) — dict/*_short (content discovery curato)
+- [opendoor](https://github.com/stanislav-web/OpenDoor) — data/directories.dat (path dello scanner OpenDoor, pannelli admin compresi)
 - [orwagodfather](https://github.com/orwagodfather/WordList) — fuzz, aspx, jsp, jsf, iis, pl, cgi-bin, apac
 - [robotsdisallowed](https://github.com/danielmiessler/RobotsDisallowed) — top robots.txt disallow
 - [samlists](https://github.com/the-xentropy/samlists) — sam-gh-directories / sam-gh-files
@@ -172,11 +174,12 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subd
 </details>
 
 <details>
-<summary><b>subdomains</b> — 13 sorgenti</summary>
+<summary><b>subdomains</b> — 14 sorgenti</summary>
 
 - [subdomains-altdns](https://github.com/infosec-au/altdns) — words.txt (label comuni dev/staging/stage/...)
 - [subdomains-assetnote](https://wordlists.assetnote.io/) — best-dns-wordlist, 2m-subdomains, httparchive_subdomains
 - [subdomains-commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — subdomains/subdomains.txt (~485k, da BigQuery/certificati)
+- [subdomains-ct](https://github.com/internetwache/CT_subdomains) — top-100/1000/10000/100000 (label da Certificate Transparency, per frequenza)
 - [subdomains-dnscan](https://github.com/rbsec/dnscan) — subdomains-100/500/1000/10000 (liste DNS ordinate per frequenza)
 - [subdomains-dnspop](https://github.com/bitquark/dnspop) — subdomini più popolari (liste ordinate per frequenza)
 - [subdomains-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — discovery/dns (alexaTop1m + dnsmap common subdomains)
@@ -190,17 +193,19 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subd
 </details>
 
 <details>
-<summary><b>passwords</b> — 5 sorgenti</summary>
+<summary><b>passwords</b> — 7 sorgenti</summary>
 
+- [passwords-defaultcreds](https://github.com/ihebski/DefaultCreds-cheat-sheet) — password di default di apparati e software
 - [passwords-ignis](https://github.com/ignis-sec/Pwdb-Public) — password da breach, ordinate per frequenza (ignis 1K→1M)
 - [passwords-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/passwords
 - [passwords-probable](https://github.com/berzerk0/Probable-Wordlists) — Real-Passwords (ordinate per probabilità)
 - [passwords-rockyou2025](https://github.com/josuamarcelc/common-password-list) — rockyou + split 2025 (plain txt)
+- [passwords-scipag](https://github.com/scipag/password-list) — password da leak per paese, dominio e organizzazione, ordinate per popolarità
 - [passwords-seclists](https://github.com/danielmiessler/SecLists) — Passwords/ (rockyou, top-*, common, leaked, default-creds, honeypot…)
 </details>
 
 <details>
-<summary><b>parameter</b> — 18 sorgenti</summary>
+<summary><b>parameter</b> — 19 sorgenti</summary>
 
 - [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
 - [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
@@ -212,6 +217,7 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **46** webdiscovery, **13** subd
 - [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, burp, vars) + top parametri RCE
 - [parameter-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — HTTP/parameter.txt
 - [parameter-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Fuzzing/params, params_open_redirect
+- [parameter-nuclei](https://github.com/projectdiscovery/nuclei-templates) — helpers/wordlists/params.txt
 - [parameter-param-miner](https://github.com/PortSwigger/param-miner) — resources: params, assetnote-params, wafparams (estensione Burp)
 - [parameter-parameth](https://github.com/maK-/parameth) — lists/ (backslash-powered-scanner, wordpress, typo3, symfony)
 - [parameter-parampampam](https://github.com/Bo0oM/ParamPamPam) — params, params_big (liste dello scanner ParamPamPam)

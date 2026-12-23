@@ -1,6 +1,6 @@
 # Repo di wordlist
 
-Censimento fatto il 14/12/2026 (aggiornato il 22/12/2026) con la search API di GitHub e un
+Censimento fatto il 14/12/2026 (aggiornato il 23/12/2026) con la search API di GitHub e un
 controllo dei file di ogni repo. ★ = stelle, "push" = ultimo commit. Ogni repo usata ha il suo
 YAML in `sources/`, con `modes:` che dice a quale/i dei quattro mode appartiene.
 
@@ -45,6 +45,8 @@ aggregatore: non genera parole (niente permutazioni, parole simili o dizionari d
 | octayus | [OctaYus/Wordlists](https://github.com/OctaYus/Wordlists) | 87 | 2026-12 | fuzz_wordlist, wordlist, jsp, api, graphql, nextjs |
 | ffw-content-discovery | [koaj/ffw-content-discovery](https://github.com/koaj/ffw-content-discovery) | 14 | 2022-06 | cve-wordlist, mixed, fuzzing-wordlist-without-extension |
 | jhaddix-content-discovery | [gist jhaddix/content_discovery_all.txt](https://gist.github.com/jhaddix/b80ea67d85c13206125806f0828f4d10) | – | 2026-10 | content_discovery_all.txt |
+| opendoor | [stanislav-web/OpenDoor](https://github.com/stanislav-web/OpenDoor) | 1.0k | 2026-12 | `data/directories.dat` (path dello scanner OpenDoor); non `subdomains.dat`, quasi tutto hash e nomi di istanze |
+| bbfuzzing | [reewardius/bbFuzzing.txt](https://github.com/reewardius/bbFuzzing.txt) | 440 | 2026-10 | bbFuzzing, fuzzing, iis, top (molti `.git/config` e `.env` in sottocartelle) |
 | kali-dirb | `/usr/share/dirb/wordlists` (dirb non è più su GitHub) | – | – | common, big, small, vulns/ |
 | custom | cartella `custom/` | – | – | le tue liste, pinnate a easy/medium/hard |
 
@@ -106,6 +108,7 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | subdomains-altdns | [infosec-au/altdns](https://github.com/infosec-au/altdns) | `words.txt` (label comuni: dev, staging, stage, prod…) |
 | subdomains-dnscan | [rbsec/dnscan](https://github.com/rbsec/dnscan) | `subdomains-{100,500,1000,10000}.txt` (liste DNS ordinate per frequenza) |
 | subdomains-commonspeak2 | [assetnote/commonspeak2-wordlists](https://github.com/assetnote/commonspeak2-wordlists) | `subdomains/subdomains.txt` (~485k, estratti da BigQuery/Certificate Transparency) |
+| subdomains-ct | [internetwache/CT_subdomains](https://github.com/internetwache/CT_subdomains) | `top-{100,1000,10000,100000}.txt` (label da Certificate Transparency, ordinate per frequenza; dati 2021), lette con `format: csv` |
 | subdomains-probable | [zzzteph/probable_subdomains](https://github.com/zzzteph/probable_subdomains) | `wordlists/words/words_{1000,10k,100k}.txt` (label da Certificate Transparency, tier annidati per probabilità) |
 | subdomains-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | `discovery/dns/alexaTop1mAXFRcommonSubdomains.txt` (~50k) + `dnsmapCommonSubdomains.txt` (~1k) |
 | subdomains-knock | [guelfoweb/knock](https://github.com/guelfoweb/knock) | `knockpy/wordlist/wordlist.txt` (~10k, lista DNS dello scanner knockpy) |
@@ -121,6 +124,8 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | passwords-ignis | [ignis-sec/Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public) | `wordlists/ignis-{1K,10K,100K,1M}.txt` (da analisi di breach, ordinate per frequenza) |
 | passwords-rockyou2025 | [josuamarcelc/common-password-list](https://github.com/josuamarcelc/common-password-list) | rockyou in chiaro (`rockyou_1/2.txt`) + split aggiornati 2025 (`rockyou_2025_0*.txt`); SecLists lo spedisce solo come `.tar.gz` che non leggiamo |
 | passwords-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | `Real-Passwords/Top{1575,12Thousand,304Thousand}-probable-v2.txt` (ordinate per probabilità) |
+| passwords-scipag | [scipag/password-list](https://github.com/scipag/password-list) | ~390 liste per paese, dominio e organizzazione, ordinate per popolarità (solo password usate da almeno 2 account); `count: folder` = una cartella vota una volta |
+| passwords-defaultcreds | [ihebski/DefaultCreds-cheat-sheet](https://github.com/ihebski/DefaultCreds-cheat-sheet) | colonna password del CSV (~1.700 password di default di apparati e software) |
 
 ### Mode `parameter` (nomi di parametri HTTP, per `?FUZZ=valore`)
 
@@ -146,5 +151,6 @@ Tutte lette con `format: params` (tiene solo il nome: `?id={payload}` → `id`).
 | parameter-xajkep | [xajkep/wordlists](https://github.com/xajkep/wordlists) | 956 | discovery/parameters_mix, parameters_actions |
 | parameter-bl4de | [bl4de/dictionaries](https://github.com/bl4de/dictionaries) | 256 | urlparams.txt |
 | parameter-insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | 2.1k | HTTP/parameter.txt |
+| parameter-nuclei | [projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates) | 13.6k | `helpers/wordlists/params.txt` (~98k) |
 
 > Non aggiunte perché copie: **OctaYus**, **orwagodfather** e **bl4de `urlparams_medium`** (= Arjun large); **bl4de `urlparams_large`** (= samlists lowercase); **HacktivistRO** e **whiteknight7** (= lista backslash-powered-scanner di parameth); **7dog7/bottleneckOsmosis** (= insightglacier `parameter.txt`). Scartate per il contenuto: **OneListForAll `parameters_*`** (file con dati binari, URL e dork), **insightglacier `httparchive_parameters`** (versione 2020 di quella Assetnote), **fuzzDicts `dir/js/php.txt`** (nomi di file e cartelle).

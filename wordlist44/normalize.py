@@ -180,7 +180,9 @@ def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
         col = int(opts.get("column") or 1) - 1
         rows = csv.reader(io.StringIO(text))
         if opts.get("skip_header"):
-            next(rows, None)
+            for row in rows:  # comment lines may come before the header
+                if not (row and row[0].startswith("#")):
+                    break
         for row in rows:
             if len(row) > col:
                 yield row[col]
