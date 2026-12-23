@@ -112,6 +112,7 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | subdomains-probable | [zzzteph/probable_subdomains](https://github.com/zzzteph/probable_subdomains) | `wordlists/words/words_{1000,10k,100k}.txt` (label da Certificate Transparency, tier annidati per probabilità) |
 | subdomains-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | `discovery/dns/alexaTop1mAXFRcommonSubdomains.txt` (~50k) + `dnsmapCommonSubdomains.txt` (~1k) |
 | subdomains-knock | [guelfoweb/knock](https://github.com/guelfoweb/knock) | `knockpy/wordlist/wordlist.txt` (~10k, lista DNS dello scanner knockpy) |
+| subdomains-rapiddns | [RapidDNS/ranked-subdomain-wordlists](https://github.com/RapidDNS/ranked-subdomain-wordlists) | `top-{100,1000,10000,100000,1000000}.txt` (per numero di record nei dati DNS di RapidDNS; pubblicata a dicembre 2026) |
 | subdomains-custom | cartella `custom/subdomains/` | le tue liste, pinnate a easy/medium/hard |
 
 > Non aggiunte: **XploitPoy/All-In-One-DNS** (i file sono puntatori Git LFS, non contenuto, e sono copie di SecLists-DNS/Assetnote che abbiamo già); **aboul3la/Sublist3r** (il suo `subbrute/names.txt` è identico a TheRook/subbrute che già prendiamo); **jhaddix all.txt** per sottodomini (solo su gist, in gran parte inclusa in Assetnote best-dns 9M + n0kovo); e **SecLists `dns-Jhaddix.txt`** (~2M righe di combinazioni brute a basso segnale, escluso dal pattern `dns-*`).
@@ -128,6 +129,9 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | passwords-scipag | [scipag/password-list](https://github.com/scipag/password-list) | ~390 liste per paese, dominio e organizzazione, ordinate per popolarità (solo password usate da almeno 2 account); `count: folder` = una cartella vota una volta |
 | passwords-defaultcreds | [ihebski/DefaultCreds-cheat-sheet](https://github.com/ihebski/DefaultCreds-cheat-sheet) | colonna password del CSV (~1.700 password di default di apparati e software) |
 | passwords-custom | cartella `custom/passwords/` | le tue liste, pinnate a easy/medium/hard |
+
+> Non aggiunta: **rarecoil/hashes.org-list** (password craccate ordinate per occorrenze, 2,8 GB in `.gz`): delle
+> prime 10.000 ne abbiamo già il 99%, e quelle nuove più in basso sono quasi tutte stringhe generate a caso.
 
 ### Mode `parameter` (nomi di parametri HTTP, per `?FUZZ=valore`)
 

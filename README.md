@@ -185,7 +185,7 @@ sulla sorgente intera o su una singola voce di `paths`.
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 stats --mode M`; censimento ragionato
-per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** subdomains, **8** passwords, **20** parameter
+per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** subdomains, **8** passwords, **20** parameter
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
@@ -242,7 +242,7 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** 
 </details>
 
 <details>
-<summary><b>subdomains</b> — 15 sorgenti</summary>
+<summary><b>subdomains</b> — 16 sorgenti</summary>
 
 - [subdomains-altdns](https://github.com/infosec-au/altdns) — words.txt (label comuni dev/staging/stage/...)
 - [subdomains-assetnote](https://wordlists.assetnote.io/) — best-dns-wordlist, 2m-subdomains, httparchive_subdomains
@@ -256,6 +256,7 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** 
 - [subdomains-n0kovo](https://github.com/n0kovo/n0kovo_subdomains) — subdomini brevi da scansioni internet-wide
 - [subdomains-octayus](https://github.com/OctaYus/Wordlists) — subdomains.txt (lista DNS compatta)
 - [subdomains-probable](https://github.com/zzzteph/probable_subdomains) — words_{1000,10k,100k} (label da Certificate Transparency, tier per probabilità)
+- [subdomains-rapiddns](https://github.com/RapidDNS/ranked-subdomain-wordlists) — top-100/1000/10000/100000/1M (per frequenza nei dati DNS di RapidDNS)
 - [subdomains-seclists](https://github.com/danielmiessler/SecLists) — subdomains-top1million, bitquark, deepmagic, shubs, n0kovo...
 - [subdomains-subbrute](https://github.com/TheRook/subbrute) — names.txt (classica lista DNS per brute force)
 - [subdomains-trickest](https://github.com/trickest/wordlists) — inventory/subdomains (osservati su programmi reali)

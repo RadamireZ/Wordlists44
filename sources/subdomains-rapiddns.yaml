@@ -1,0 +1,17 @@
+name: subdomains-rapiddns
+description: RapidDNS/ranked-subdomain-wordlists - top-100/1000/10000/100000/1000000 (per frequenza nei dati DNS di RapidDNS)
+homepage: https://github.com/RapidDNS/ranked-subdomain-wordlists
+enabled: true
+priority: 40
+modes: [subdomains]
+type: git
+url: https://github.com/RapidDNS/ranked-subdomain-wordlists.git
+branch: main
+sparse: true
+# i .csv accanto hanno le stesse parole con il conteggio
+paths:
+  - path: top-100.txt
+  - path: top-1000.txt
+  - path: top-10000.txt
+  - path: top-100000.txt
+  - path: top-1000000.txt
