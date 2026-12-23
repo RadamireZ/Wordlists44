@@ -1,1 +1,0 @@
-# una parola per riga; le righe con # sono ignorate

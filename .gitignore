@@ -7,3 +7,7 @@ __pycache__/
 build/
 dist/
 .venv/
+# liste personali: su git restano solo gli esempi
+custom/**
+!custom/**/
+!custom/**/example.txt

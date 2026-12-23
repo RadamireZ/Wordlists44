@@ -1,15 +1,16 @@
-# Le TUE liste. Metti file .txt in queste cartelle:
-#   custom/easy/    -> queste parole finiscono SEMPRE in easy (se erano più in basso salgono)
-#   custom/medium/  -> sempre al massimo in medium
-#   custom/hard/    -> sempre al massimo in hard
+# Le TUE liste per il mode webdiscovery. Metti file .txt in queste cartelle:
+#   custom/webdiscovery/easy/    -> queste parole finiscono SEMPRE in easy (se erano più in basso salgono)
+#   custom/webdiscovery/medium/  -> sempre al massimo in medium
+#   custom/webdiscovery/hard/    -> sempre al massimo in hard
+# Gli altri mode hanno le loro: custom/subdomains/, custom/passwords/, custom/parameter/.
 # Contano anche nella frequenza come qualsiasi altra lista.
 # Per "pinnare" una lista di un'altra repo usa `pin:` nel suo YAML (sorgente intera o singolo path).
 name: custom
-description: liste personali (cartella custom/)
+description: liste personali (cartella custom/webdiscovery/)
 enabled: true
 priority: 5
 type: local
-root: custom
+root: custom/webdiscovery
 paths:
   - path: easy
     pin: easy

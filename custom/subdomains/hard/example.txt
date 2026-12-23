@@ -1,0 +1,2 @@
+# un sottodominio per riga, senza il dominio (es. vpn); le righe che iniziano con # sono ignorate
+# Scrivi le tue in un altro file (es. mie.txt): questo example.txt finisce su git, gli altri no.

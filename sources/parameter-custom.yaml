@@ -1,0 +1,18 @@
+# Le TUE liste per il mode parameter, come custom.yaml: metti file .txt in
+#   custom/parameter/easy/    -> queste parole finiscono SEMPRE in easy (se erano più in basso salgono)
+#   custom/parameter/medium/  -> sempre al massimo in medium
+#   custom/parameter/hard/    -> sempre al massimo in hard
+name: parameter-custom
+description: liste personali di nomi di parametri (cartella custom/parameter/)
+enabled: true
+priority: 5
+modes: [parameter]
+type: local
+root: custom/parameter
+paths:
+  - path: easy
+    pin: easy
+  - path: medium
+    pin: medium
+  - path: hard
+    pin: hard

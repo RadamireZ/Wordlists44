@@ -111,13 +111,16 @@ mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
 - **`pin`**: nel YAML di una sorgente `pin: medium` (sorgente intera) o `pin:` su una singola voce
   di `paths`: quelle parole stanno al massimo in quel tier (se erano più in basso salgono). Si
   aggiungono oltre a `max_words`.
-- **`custom/`**: metti file in `custom/easy/`, `custom/medium/`, `custom/hard/` — sono tue liste
-  locali, sempre incluse e pinnate al rispettivo tier (contano anche nella frequenza).
+- **`custom/`**: le tue liste locali, sempre incluse e pinnate al rispettivo tier (contano anche nella
+  frequenza). Ogni mode ha la sua cartella con dentro `easy/`, `medium/` e `hard/`: per esempio le
+  parole di `custom/passwords/easy/mie.txt` finiscono sempre in easy del mode `passwords`.
+  Una parola per riga; le righe che iniziano con `#` sono ignorate (anche tra le password).
+  I tuoi file restano fuori da git (`.gitignore`), tranne gli `example.txt`: usa un altro nome.
 
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
-mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subdomains, **7** passwords, **19** parameter
+mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** subdomains, **8** passwords, **20** parameter
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
@@ -131,7 +134,7 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subd
 - [bl4de-dictionaries](https://github.com/bl4de/dictionaries) — admin panels, starter, wordlist
 - [bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — file per estensione, config, backup, tecnologie
 - [commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — wordswithext + routes
-- `custom` — liste personali (cartella custom/)
+- `custom` — liste personali (cartella custom/webdiscovery/)
 - [directory-payload-list](https://github.com/Proviesec/directory-payload-list) — admin, backup, config, git, swagger, full
 - [dirsearch](https://github.com/maurosoria/dirsearch) — db/dicc.txt
 - [emadshanab-dir-wordlists](https://github.com/emadshanab/DIR-WORDLISTS) — liste di directory raccolte
@@ -174,12 +177,13 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subd
 </details>
 
 <details>
-<summary><b>subdomains</b> — 14 sorgenti</summary>
+<summary><b>subdomains</b> — 15 sorgenti</summary>
 
 - [subdomains-altdns](https://github.com/infosec-au/altdns) — words.txt (label comuni dev/staging/stage/...)
 - [subdomains-assetnote](https://wordlists.assetnote.io/) — best-dns-wordlist, 2m-subdomains, httparchive_subdomains
 - [subdomains-commonspeak2](https://github.com/assetnote/commonspeak2-wordlists) — subdomains/subdomains.txt (~485k, da BigQuery/certificati)
 - [subdomains-ct](https://github.com/internetwache/CT_subdomains) — top-100/1000/10000/100000 (label da Certificate Transparency, per frequenza)
+- `subdomains-custom` — liste personali (cartella custom/subdomains/)
 - [subdomains-dnscan](https://github.com/rbsec/dnscan) — subdomains-100/500/1000/10000 (liste DNS ordinate per frequenza)
 - [subdomains-dnspop](https://github.com/bitquark/dnspop) — subdomini più popolari (liste ordinate per frequenza)
 - [subdomains-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — discovery/dns (alexaTop1m + dnsmap common subdomains)
@@ -193,8 +197,9 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subd
 </details>
 
 <details>
-<summary><b>passwords</b> — 7 sorgenti</summary>
+<summary><b>passwords</b> — 8 sorgenti</summary>
 
+- `passwords-custom` — liste personali (cartella custom/passwords/)
 - [passwords-defaultcreds](https://github.com/ihebski/DefaultCreds-cheat-sheet) — password di default di apparati e software
 - [passwords-ignis](https://github.com/ignis-sec/Pwdb-Public) — password da breach, ordinate per frequenza (ignis 1K→1M)
 - [passwords-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/passwords
@@ -205,13 +210,14 @@ mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **14** subd
 </details>
 
 <details>
-<summary><b>parameter</b> — 19 sorgenti</summary>
+<summary><b>parameter</b> — 20 sorgenti</summary>
 
 - [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
 - [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
 - [parameter-auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — http_params_realworld (~350k parametri osservati)
 - [parameter-bl4de](https://github.com/bl4de/dictionaries) — urlparams.txt
 - [parameter-bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — params.txt
+- `parameter-custom` — liste personali (cartella custom/parameter/)
 - [parameter-fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery/parameter, parameters-names
 - [parameter-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — CommonDebugParamNames (parametri di debug)
 - [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, burp, vars) + top parametri RCE
@@ -338,7 +344,7 @@ Il `manifest.json` in ogni cartella di build contiene parametri, conteggi, file 
 ```
 config.yaml          tier, scoring, normalizzazione, override per mode
 sources/*.yaml       una sorgente per file (con modes: e opzioni di lettura)
-custom/{easy,medium,hard}/   le tue liste sempre incluse (mode webdiscovery)
+custom/<mode>/{easy,medium,hard}/   le tue liste sempre incluse, una cartella per mode
 wordlist44/          codice: api.py (API) · cli.py (comandi) · indexer.py (indice)
                      · builder.py (split 4 file) · normalize.py (formati) · sources.py · config.py
 data/index/<mode>/scores.tsv   corpus di ogni mode, ordinato per punteggio

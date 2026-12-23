@@ -1,0 +1,2 @@
+# una parola per riga; le righe con # sono ignorate
+# Scrivi le tue in un altro file (es. mie.txt): questo example.txt finisce su git, gli altri no.

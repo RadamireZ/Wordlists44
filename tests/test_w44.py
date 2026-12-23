@@ -291,6 +291,24 @@ class TestModes(unittest.TestCase):
                          {"id", "userId", "userid", "user.name", "items[]", "page", "cmd", "debug"})
         self.assertEqual(lines(res.files["easy"])[0], "id")      # in both files -> first
 
+    def test_custom_per_mode(self):
+        """Shipped *custom.yaml: each mode reads only its own folders, words land in their tier."""
+        root = Path(__file__).resolve().parent.parent
+        dirs = {m: f"custom/{m}" for m in self.wl.modes()}
+        for y in (root / "sources").glob("*custom.yaml"):
+            shutil.copy(y, self.home / "sources")
+        for m, d in dirs.items():
+            for t in ("easy", "medium", "hard"):
+                self.assertTrue((root / d / t).is_dir(), f"{d}/{t}")
+                write(self.home / d / t / "mie.txt", f"# c\n{m}-{t}\n")
+        wl = Wordlist44(self.home)
+        for m in dirs:
+            # no word scores 99, so easy/medium/hard hold only the pinned ones
+            res = wl.build(m, min_scores={"easy": 99, "medium": 99, "hard": 99})
+            for t in ("easy", "medium", "hard"):
+                self.assertEqual(lines(res.files[t]), [f"{m}-{t}"])
+            self.assertFalse([w for w in lines(res.files["impossible"]) if w.endswith(("-easy", "-medium", "-hard"))])
+
 
 class TestUnits(unittest.TestCase):
     def test_stem_of(self):
