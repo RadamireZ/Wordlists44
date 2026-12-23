@@ -63,7 +63,7 @@ class Wordlist44:
         by_name = {s.name: s for s in self.sources}
         missing = [n for n in names if n not in by_name]
         if missing:
-            raise W44Error(f"sorgenti sconosciute: {', '.join(missing)} (vedi `w44 sources`)")
+            raise W44Error(f"sorgenti sconosciute: {', '.join(missing)} (i nomi sono in `w44 stats --mode M`)")
         return [by_name[n] for n in names]
 
     def scores_path(self, mode: str = DEFAULT_MODE) -> Path:
@@ -77,9 +77,10 @@ class Wordlist44:
         out = []
         for s in self.sources:
             st = source_state(self.home, self.cfg, s)
+            pins = dict.fromkeys(p.pin or s.pin for p in s.paths)
             out.append({
                 "name": s.name, "type": s.type, "enabled": s.enabled, "priority": s.priority,
-                "weight": s.weight, "pin": s.pin or ([p.pin for p in s.paths if p.pin] or [None])[0],
+                "weight": s.weight, "pin": ",".join(filter(None, pins)) or None,
                 "modes": list(s.modes),
                 "description": s.description, "homepage": s.homepage or s.url,
                 "path": str(source_root(self.home, self.cfg, s)), "fetched": is_fetched(self.home, self.cfg, s),
@@ -90,7 +91,8 @@ class Wordlist44:
 
     def update(self, names: Iterable[str] | None = None, missing_only: bool = False,
                mode: str | None = None) -> list[dict]:
-        """git clone/pull (or download) the sources so they are at their latest version."""
+        """git clone/pull (or download) the sources so they are at their latest version.
+        Download only: index() or build() count the frequencies again."""
         sel = self._select(names, include_disabled=bool(names))
         if mode:
             sel = [s for s in sel if mode in s.modes]
@@ -106,7 +108,7 @@ class Wordlist44:
     def _auto_update(self, mode: str, update: bool) -> None:
         enabled = self._mode_sources(mode)
         if not enabled:
-            raise W44Error(f"nessuna sorgente attiva per il mode '{mode}' (vedi `w44 sources`)")
+            raise W44Error(f"nessuna sorgente attiva per il mode '{mode}' (vedi `w44 stats --mode {mode}`)")
         if update:
             update_sources(self.home, self.cfg, enabled)
         elif self.cfg["build"].get("auto_update_missing", True):
@@ -148,7 +150,7 @@ class Wordlist44:
     def stats(self, mode: str = DEFAULT_MODE) -> dict:
         meta = read_json(indexer.meta_path(self.home, self._cfg(mode), mode))
         if not meta:
-            raise W44Error(f"indice '{mode}' non ancora creato: esegui `w44 index --mode {mode}`")
+            raise W44Error(f"indice '{mode}' non ancora creato: esegui `w44 update --mode {mode}`")
         return meta
 
     def simulate_tiers(self, mode: str = DEFAULT_MODE, sizes: dict | None = None,

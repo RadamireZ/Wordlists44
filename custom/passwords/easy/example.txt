@@ -1,2 +1,2 @@
-# una password per riga; le righe che iniziano con # sono ignorate
+# una password per riga; le righe che iniziano con "# " (cancelletto e spazio) sono ignorate
 # Scrivi le tue in un altro file (es. mie.txt): questo example.txt finisce su git, gli altri no.

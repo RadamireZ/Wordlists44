@@ -6,6 +6,7 @@ name: subdomains-custom
 description: liste personali di sottodomini (cartella custom/subdomains/)
 enabled: true
 priority: 5
+weight: 0               # non votano: decidono solo il file, così aggiungere parole non fa ricalcolare le frequenze
 modes: [subdomains]
 type: local
 root: custom/subdomains

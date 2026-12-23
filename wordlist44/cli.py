@@ -24,7 +24,7 @@ def _min_scores(values: list[str] | None) -> dict:
         if "=" not in v:
             raise W44Error(f"--min-score vuole TIER=N, es. easy=20 (ricevuto {v!r})")
         k, n = v.split("=", 1)
-        out[k.strip()] = float(n)
+        out[k.strip()] = n  # checked in validate_tiers
     return out
 
 
@@ -44,73 +44,76 @@ def _print_json(obj) -> None:
 
 # ------------------------------------------------------------------ commands
 
-def cmd_sources(wl: Wordlist44, a) -> int:
-    rows = wl.list_sources()
-    if a.mode:
-        rows = [r for r in rows if a.mode in r["modes"]]
-    if a.json:
-        _print_json(rows)
-        return 0
-    print(f"{'nome':30} {'tipo':10} {'mode':22} {'on':3} {'pin':6} {'versione':11} agg.")
-    for r in rows:
-        ver = (str(r["version"])[:10] if r["version"] else "—") + ("!" if r["error"] else "")
-        print(f"{r['name']:30} {r['type']:10} {','.join(r['modes']):22} {'sì' if r['enabled'] else 'no':3} "
-              f"{r['pin'] or '-':6} {ver:11} {(r['updated_at'] or 'mai')[:10]}")
-    by_mode = {m: sum(r["enabled"] and m in r["modes"] for r in rows) for m in MODES}
-    print(f"\n{sum(r['enabled'] for r in rows)} attive su {len(rows)} — "
-          + " · ".join(f"{m}: {n}" for m, n in by_mode.items())
-          + f"\nYAML in {wl.home / wl.cfg['paths']['sources']}")
-    return 0
+def _index_summary(meta: dict) -> str:
+    f = meta["files"]
+    return (f"{meta['total_words']:,} parole uniche — file usati {f['used']}/{f['total']} "
+            f"(identici {f['identical']}, quasi-duplicati {f['near_duplicate']} → contano 0)")
 
 
 def cmd_update(wl: Wordlist44, a) -> int:
+    """Download the sources, then count again the modes they belong to (if something changed)."""
     res = wl.update(a.names or None, missing_only=a.missing, mode=a.mode)
-    if a.json:
-        _print_json(res)
-    else:
-        ok = sum(r["ok"] for r in res)
-        ch = sum(1 for r in res if r.get("changed"))
-        print(f"{ok}/{len(res)} sorgenti aggiornate ({ch} con modifiche)")
+    ok = all(r["ok"] for r in res)
+    if not a.json:
+        print(f"{sum(r['ok'] for r in res)}/{len(res)} sorgenti aggiornate "
+              f"({sum(bool(r.get('changed')) for r in res)} con modifiche)")
         for r in res:
             if not r["ok"]:
                 print(f"  ERRORE {r['name']}: {r['error'].splitlines()[-1] if r['error'] else ''}")
-    return 0 if all(r["ok"] for r in res) else 2
-
-
-def _index_modes(a) -> list[str]:
-    return list(MODES) if a.mode == "all" else [a.mode]
-
-
-def cmd_index(wl: Wordlist44, a) -> int:
-    results = {}
-    for m in _index_modes(a):
-        meta = wl.index(mode=m, force=a.force)
-        results[m] = meta
+    used = [s for s in wl.sources if s.enabled and (not a.names or s.name in a.names)]
+    index = {}
+    for m in [a.mode] if a.mode else MODES:
+        if not any(m in s.modes for s in used):
+            continue
+        try:
+            index[m] = {k: v for k, v in wl.index(m, force=a.force).items() if k != "file_list"}
+            line = _index_summary(index[m])
+        except W44Error as e:  # e.g. nothing downloaded: go on with the other modes
+            ok, index[m], line = False, {"error": str(e)}, f"ERRORE: {e}"
         if not a.json:
-            f = meta["files"]
-            print(f"[{m}] {meta['total_words']:,} parole uniche — file usati {f['used']}/{f['total']} "
-                  f"(identici {f['identical']}, quasi-duplicati {f['near_duplicate']})")
+            print(f"[{m}] {line}")
     if a.json:
-        _print_json({m: {k: v for k, v in meta.items() if k != "file_list"} for m, meta in results.items()})
-    return 0
+        _print_json({"sources": res, "index": index})
+    return 0 if ok else 2
+
+
+def _print_sources(wl: Wordlist44, mode: str, rows: list[dict], counts: dict) -> None:
+    active = {m: sum(s.enabled and m in s.modes for s in wl.sources) for m in MODES}
+    print(f"Sorgenti attive: {' · '.join(f'{m} {n}' for m, n in active.items())}"
+          f"  (un YAML ciascuna in {wl.home / wl.cfg['paths']['sources']})\n\n[{mode}]")
+    print(f"{'sorgente':28} {'tipo':10} {'versione':10} {'agg.':10} {'file':>6} {'usati':>6} "
+          f"{'ident.':>6} {'quasi':>5} {'parole (somma)':>15}  note")
+    for r in sorted(rows, key=lambda r: (not r["enabled"], -counts.get(r["name"], {}).get("words", 0), r["name"])):
+        c = counts.get(r["name"])
+        nums = [f"{c[k]:,}" for k in ("files", "used", "identical", "near_duplicate", "words")] if c else ["-"] * 5
+        notes = [] if r["enabled"] else ["disattivata"]
+        if r["pin"]:
+            notes.append(f"pin {r['pin']}")
+        if r["error"]:
+            notes.append(f"ERRORE: {r['error'].splitlines()[-1]}")
+        print(f"{r['name']:28} {r['type']:10} {(r['version'] or '-')[:10]:10} {(r['updated_at'] or '-')[:10]:10} "
+              f"{nums[0]:>6} {nums[1]:>6} {nums[2]:>6} {nums[3]:>5} {nums[4]:>15}  {', '.join(notes)}".rstrip())
 
 
 def cmd_stats(wl: Wordlist44, a) -> int:
-    meta = wl.stats(a.mode)
-    sim = wl.simulate_tiers(a.mode, _sizes(a), _min_scores(a.min_score))
+    rows = [r for r in wl.list_sources() if a.mode in r["modes"]]
+    try:
+        meta, missing = wl.stats(a.mode), None
+    except W44Error as e:  # no index yet: show the sources anyway
+        meta, missing = None, str(e)
+    sim = wl.simulate_tiers(a.mode, _sizes(a), _min_scores(a.min_score)) if meta else None
     if a.json:
-        _print_json({"mode": a.mode,
-                     "index": {k: v for k, v in meta.items() if k not in ("file_list", "histogram")},
-                     "histogram": meta["histogram"], "simulated_tiers": sim})
+        _print_json({"mode": a.mode, "sources": rows,
+                     "index": {k: v for k, v in meta.items() if k not in ("file_list", "histogram")} if meta else None,
+                     "histogram": meta["histogram"] if meta else None, "simulated_tiers": sim})
         return 0
-    f = meta["files"]
-    print(f"[{a.mode}] indice del {meta['created_at']}: {meta['total_words']:,} parole uniche")
-    print(f"File: {f['used']} usati su {f['total']} (identici {f['identical']}, "
-          f"quasi-duplicati {f['near_duplicate']} → contano 0)\n")
-    print(f"{'sorgente':28} {'file':>5} {'usati':>5} {'ident.':>6} {'quasi':>5} {'parole (somma)':>15}  versione")
-    for name, s in sorted(meta["sources"].items(), key=lambda kv: -kv[1]["words"]):
-        print(f"{name:28} {s['files']:>5} {s['used']:>5} {s['identical']:>6} {s['near_duplicate']:>5} "
-              f"{s['words']:>15,}  {str(s.get('version') or '')[:10]}")
+    _print_sources(wl, a.mode, rows, meta["sources"] if meta else {})
+    if not meta:
+        print(f"\n{missing}")
+        return 0
+    print(f"\nIndice del {meta['created_at']}: {_index_summary(meta)}")
+    if any(r["enabled"] and r["weight"] and r["name"] not in meta["sources"] for r in rows):
+        print(f"Le sorgenti con '-' non sono ancora nell'indice: `w44 update --mode {a.mode}`")
     print("\nQuante parole hanno almeno quel punteggio (= in quanti file compaiono):")
     cum = 0
     marks = {1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300}
@@ -180,25 +183,16 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("-q", "--quiet", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("sources", help="elenca le sorgenti (un YAML per repo) e il loro stato")
-    p.add_argument("--mode", choices=MODES, help="solo le sorgenti di questo mode")
-    p.add_argument("--json", action="store_true")
-    p.set_defaults(fn=cmd_sources)
-
-    p = sub.add_parser("update", help="git clone/pull e download: porta le sorgenti all'ultima versione")
+    p = sub.add_parser("update", help="porta le sorgenti all'ultima versione (git, download) e ricalcola "
+                                      "le frequenze dei mode in cui qualcosa è cambiato")
     p.add_argument("names", nargs="*", help="solo queste sorgenti (anche se disattivate)")
     p.add_argument("--mode", choices=MODES, help="solo le sorgenti di questo mode")
-    p.add_argument("--missing", action="store_true", help="solo quelle mai scaricate")
+    p.add_argument("--missing", action="store_true", help="scarica solo quelle mai scaricate")
+    p.add_argument("--force", action="store_true", help="ricalcola le frequenze anche se non è cambiato niente")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_update)
 
-    p = sub.add_parser("index", help="ricalcola le frequenze di un mode (solo se le sorgenti sono cambiate)")
-    p.add_argument("--mode", choices=list(MODES) + ["all"], default=DEFAULT_MODE)
-    p.add_argument("--force", action="store_true")
-    p.add_argument("--json", action="store_true")
-    p.set_defaults(fn=cmd_index)
-
-    p = sub.add_parser("stats", help="statistiche dell'indice e simulazione dei 4 tier")
+    p = sub.add_parser("stats", help="sorgenti di un mode, distribuzione dei punteggi e simulazione dei 4 tier")
     p.add_argument("--mode", choices=MODES, default=DEFAULT_MODE)
     _add_sizes(p)
     p.add_argument("--json", action="store_true")

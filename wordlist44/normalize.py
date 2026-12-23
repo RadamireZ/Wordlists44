@@ -6,6 +6,7 @@ import gzip
 import io
 import re
 import tarfile
+import zlib
 from pathlib import Path
 from typing import Iterator
 
@@ -167,7 +168,7 @@ def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
     data = path.read_bytes()
     if b"\x00" in data[:8192]:
         raise BinaryFile()
-    text = data.decode(opts.get("encoding") or "utf-8", "replace")
+    text = data.decode(opts.get("encoding") or "utf-8", "replace").removeprefix("\ufeff")  # BOM
     if fmt == "lines":
         yield from text.splitlines()
     elif fmt == "first-column":
@@ -213,8 +214,8 @@ class Normalizer:
             m = _URL_RE.match(s)
             if m:
                 s = s[m.end():]
-        # TSV safety only: a TAB in the word would break the index format (word<TAB>fid<TAB>pos)
-        if not s or "\t" in s:
+        # TSV safety only: a TAB or a newline (multi-line CSV cell) would break the index format
+        if not s or "\t" in s or "\n" in s:
             return None
         if self.lower:                                  # 11. lowercase (forced for subdomains)
             s = s.lower()
@@ -235,12 +236,16 @@ class Normalizer:
                 n += 1
                 if space_to is not None:
                     raw = " ".join(raw.split()).replace(" ", space_to)
-                w = norm(prefix + raw if prefix else raw)
-                if w is not None and w not in seen:
+                w = norm(raw)
+                if w is None:
+                    continue
+                if prefix:
+                    w = prefix + w
+                if w not in seen:
                     seen[w] = len(seen)
         except BinaryFile:
             return {}, 0, "binary"
-        except (OSError, ValueError, csv.Error, tarfile.TarError, EOFError) as e:
+        except (OSError, ValueError, csv.Error, tarfile.TarError, zlib.error, EOFError) as e:
             return {}, n, f"{type(e).__name__}: {e}"
         if self.stems if stems is None else stems:
             for w, pos in list(seen.items()):

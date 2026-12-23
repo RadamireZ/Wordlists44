@@ -1,10 +1,12 @@
 """Fetch sources (git clone/pull, HTTP downloads) and list the wordlist files they hold."""
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
 import shutil
+import stat
 import time
 import urllib.error
 import urllib.parse
@@ -13,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterator
 
 from .config import Source
 from .util import W44Error, log, match_any, read_json, run, sha1_json, write_json
@@ -52,10 +55,19 @@ def source_state(home: Path, cfg: dict, src: Source) -> dict:
     return read_json(state_path(home, cfg, src), {}) or {}
 
 
+def _fetch_settings(src: Source) -> str:
+    """Hash of the YAML fields that decide what is downloaded."""
+    if src.type == "git":
+        return sha1_json([src.url, src.branch, sparse_patterns(src) if src.sparse else None])
+    return sha1_json([src.indexes, src.index_format, src.files, src.include, src.exclude])
+
+
 def is_fetched(home: Path, cfg: dict, src: Source) -> bool:
+    """Downloaded, and with the settings the YAML has now (states without the hash are trusted)."""
     if src.type == "local":
         return source_root(home, cfg, src).exists()
-    return bool(source_state(home, cfg, src).get("version"))
+    st = source_state(home, cfg, src)
+    return bool(st.get("version")) and st.get("settings") in (None, _fetch_settings(src))
 
 
 def _now() -> str:
@@ -94,6 +106,8 @@ def update_git(home: Path, cfg: dict, src: Source) -> dict:
             cmd += ["--branch", src.branch]
         run(cmd + [src.url, str(root)], timeout=timeout)
     else:
+        for lock in (root / ".git").rglob("*.lock"):  # left by a killed git (data/.lock: we are alone)
+            lock.unlink()
         run(git + ["remote", "set-url", "origin", src.url])
     pats = sparse_patterns(src)
     if src.sparse and pats is not None:
@@ -136,7 +150,7 @@ def http_get_bytes(url: str, cfg: dict) -> bytes:
             req = urllib.request.Request(url, headers={"User-Agent": cfg["http"]["user_agent"]})
             with urllib.request.urlopen(req, timeout=cfg["http"]["timeout"]) as r:
                 return r.read()
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (OSError, http.client.HTTPException) as e:
             last = e
             time.sleep(2 ** attempt)
     raise W44Error(f"download fallito {url}: {last}")
@@ -151,26 +165,31 @@ def download(url: str, dest: Path, prev: dict, cfg: dict) -> tuple[dict, bool]:
             headers["If-None-Match"] = prev["etag"]
         if prev.get("last_modified"):
             headers["If-Modified-Since"] = prev["last_modified"]
+    tmp = dest.with_name(dest.name + ".part")
     last = None
     for attempt in range(cfg["http"]["retries"]):
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=cfg["http"]["timeout"]) as r:
-                tmp = dest.with_name(dest.name + ".part")
                 with open(tmp, "wb") as f:
                     shutil.copyfileobj(r, f, 1 << 20)
+                    size = f.tell()
+                if size != int(r.headers.get("Content-Length") or size):
+                    raise OSError(f"interrotto a {size} byte su {r.headers['Content-Length']}")
                 os.replace(tmp, dest)
                 return ({"url": url, "etag": r.headers.get("ETag"),
                          "last_modified": r.headers.get("Last-Modified"),
-                         "size": dest.stat().st_size}, True)
+                         "size": size}, True)
         except urllib.error.HTTPError as e:
             if e.code == 304:
                 return prev, False
             if e.code in (401, 403, 404, 410):
                 raise W44Error(f"HTTP {e.code} per {url}") from e
             last = e
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (OSError, http.client.HTTPException) as e:
             last = e
+        finally:
+            tmp.unlink(missing_ok=True)
         time.sleep(2 ** attempt)
     raise W44Error(f"download fallito {url}: {last}")
 
@@ -220,20 +239,30 @@ def update_http(home: Path, cfg: dict, src: Source) -> dict:
 
     def one(item):
         name, url = item
-        return name, *download(url, root / name, prev_files.get(name, {}), cfg)
+        try:
+            return name, *download(url, root / name, prev_files.get(name, {}), cfg), None
+        except W44Error as e:  # keep the other files, and the old copy of this one
+            return name, prev_files.get(name), False, str(e)
 
-    files, changed = {}, False
+    files, errors, changed = {}, [], False
     with ThreadPoolExecutor(max_workers=cfg["http"]["parallel"]) as ex:
-        for name, meta, ch in ex.map(one, sorted(wanted.items())):
-            files[name] = meta
+        for name, meta, ch, err in ex.map(one, sorted(wanted.items())):
+            if meta:
+                files[name] = meta
+            if err:
+                errors.append(err)
             changed |= ch
     for p in root.iterdir():  # files that left the index (e.g. older dated releases)
         if p.is_file() and p.name not in wanted:
             p.unlink()
             changed = True
+    error = f"{len(errors)} file su {len(wanted)} non scaricati: {errors[0]}" if errors else None
+    if len(errors) == len(wanted):
+        raise W44Error(error)
     version = sha1_json(sorted((n, m.get("etag") or m.get("last_modified") or m.get("size"))
                                for n, m in files.items()))
-    return {"version": version, "files": files, "changed": changed or version != st.get("version")}
+    return {"version": version, "files": files, "error": error,
+            "changed": changed or version != st.get("version")}
 
 
 # ---------------------------------------------------------------- update entry point
@@ -251,9 +280,9 @@ def update_source(home: Path, cfg: dict, src: Source) -> dict:
             if not root.exists():
                 raise W44Error(f"cartella locale non trovata: {root}")
             info = {"version": "local", "changed": False}
-        res.update(info)
+        res.update(info, ok=not info.get("error"))
         state = {k: v for k, v in info.items() if k != "changed"}
-        state.update({"updated_at": _now(), "error": None})
+        state.update({"updated_at": _now(), "error": info.get("error"), "settings": _fetch_settings(src)})
         write_json(state_path(home, cfg, src), state)
     except Exception as e:  # keep going with the other sources
         res.update(ok=False, error=str(e).strip())
@@ -277,6 +306,17 @@ def update_sources(home: Path, cfg: dict, sources: list[Source]) -> list[dict]:
 
 # ---------------------------------------------------------------- file discovery
 
+def _walk(base: Path, recursive: bool) -> Iterator[tuple[str, str]]:
+    """(path, path relative to base) of the files below base, skipping .git and linked folders."""
+    cut = len(os.path.join(base, ""))
+    for folder, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if d != ".git"] if recursive else []
+        for f in files:
+            if f != ".git":
+                p = os.path.join(folder, f)
+                yield p, p[cut:]
+
+
 def collect_files(home: Path, cfg: dict, src: Source, src_idx: int) -> tuple[list[FileEntry], list[str]]:
     root = source_root(home, cfg, src)
     warns: list[str] = []
@@ -288,39 +328,38 @@ def collect_files(home: Path, cfg: dict, src: Source, src_idx: int) -> tuple[lis
     allow_links = src.type == "local"
     root_res = root.resolve()
     out: list[FileEntry] = []
-    taken: set[Path] = set()
+    taken: set[str] = set()
     for spec in src.paths:
         base = root / spec.path if spec.path else root
-        if base.is_file():
-            cands = [(base, base.name)]
+        if not allow_links and not base.resolve().is_relative_to(root_res):
+            continue  # a link that leaves the repo
+        single = base.is_file()
+        if single:
+            cands = [(str(base), base.name)]
         elif base.is_dir():
-            it = base.rglob("*") if spec.recursive else base.glob("*")
-            cands = []
-            for p in it:
-                relp = p.relative_to(base)
-                if ".git" in relp.parts or not p.is_file():
-                    continue
-                cands.append((p, relp.as_posix()))
+            cands = sorted(_walk(base, spec.recursive), key=lambda c: c[1].split("/"))
         else:
             warns.append(f"{src.name}: percorso non trovato: {spec.path or '.'}")
             continue
         # files read with an explicit format, or named directly, skip the global excludes
-        use_gex = spec.format == "lines" and not base.is_file()
+        use_gex = spec.format == "lines" and not single
         opts = spec.read_options()
         if spec.variables:
-            opts["variables"] = str(root / str(spec.variables).strip("/"))
-        for p, rel in sorted(cands):
-            if p in taken:
-                continue
-            if p.is_symlink() and not allow_links:
-                continue
-            if not allow_links and not p.resolve().is_relative_to(root_res):
-                continue
-            if (use_gex and match_any(gex, rel)) or not match_any(spec.include, rel) \
+            var = root / str(spec.variables).strip("/")
+            opts["variables"] = str(var)
+            if var.is_file():  # part of the fingerprint: new macros change the words
+                opts["variables_mtime"] = var.stat().st_mtime_ns
+        for p, rel in cands:
+            if p in taken or (use_gex and match_any(gex, rel)) or not match_any(spec.include, rel) \
                     or match_any(spec.exclude, rel):
                 continue
-            st = p.stat()
-            if st.st_size == 0 or st.st_size > max_size:
+            if not allow_links and os.path.islink(p):
+                continue
+            try:
+                st = os.stat(p)
+            except OSError:  # broken link
+                continue
+            if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= max_size:
                 continue
             taken.add(p)
             if spec.count == "source":
@@ -330,8 +369,8 @@ def collect_files(home: Path, cfg: dict, src: Source, src_idx: int) -> tuple[lis
             else:
                 group = f"{src.name}:{p}"
             out.append(FileEntry(
-                source=src.name, src_idx=src_idx, path=p,
-                rel=p.relative_to(root).as_posix() if p.is_relative_to(root) else str(p),
+                source=src.name, src_idx=src_idx, path=Path(p),
+                rel=spec.path if single else os.path.join(spec.path, rel),
                 weight=spec.weight if spec.weight is not None else src.weight,
                 pin=spec.pin or src.pin, size=st.st_size, mtime_ns=st.st_mtime_ns,
                 opts=opts, group=group))

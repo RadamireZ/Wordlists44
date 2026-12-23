@@ -3,12 +3,12 @@
 #   custom/webdiscovery/medium/  -> sempre al massimo in medium
 #   custom/webdiscovery/hard/    -> sempre al massimo in hard
 # Gli altri mode hanno le loro: custom/subdomains/, custom/passwords/, custom/parameter/.
-# Contano anche nella frequenza come qualsiasi altra lista.
 # Per "pinnare" una lista di un'altra repo usa `pin:` nel suo YAML (sorgente intera o singolo path).
 name: custom
 description: liste personali (cartella custom/webdiscovery/)
 enabled: true
 priority: 5
+weight: 0               # non votano: decidono solo il file, così aggiungere parole non fa ricalcolare le frequenze
 type: local
 root: custom/webdiscovery
 paths:

@@ -4,6 +4,8 @@ Every selected file votes once for each distinct word it contains (score += file
 Identical files are counted once; near-identical copies of the same list found in a
 different repo (estimated Jaccard >= threshold) still contribute their words, but with
 weight 0, so mirrored lists don't inflate the score.
+Pinned lists with weight 0 (the custom/ folders) stay out: the builder places their words, so
+editing them never means counting everything again.
 
 Output: data/index/scores.tsv sorted by rank, columns:
     score  repos  minpos  word  files
@@ -12,7 +14,9 @@ from __future__ import annotations
 
 import hashlib
 import heapq
+import multiprocessing
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -26,7 +30,7 @@ from .normalize import Normalizer
 from .sources import FileEntry, collect_files, data_dir, source_state
 from .util import BlockWriter, W44Error, log, read_json, sha1_json, sort_env, write_json
 
-INDEX_VERSION = 3
+INDEX_VERSION = 4
 SKETCH_K = 128
 MASK64 = (1 << 64) - 1
 # rank: score desc, number of repos desc, best position asc, word (bytes) asc
@@ -63,23 +67,19 @@ def gather(home: Path, cfg: dict, sources: list[Source],
     return entries, warns
 
 
-def fingerprint(cfg: dict, sources: list[Source], entries: list[FileEntry], mode: str = DEFAULT_MODE) -> str:
+def fingerprint(cfg: dict, entries: list[FileEntry]) -> str:
     return sha1_json({
         "v": INDEX_VERSION,
-        "mode": mode,
         "normalize": cfg["normalize"],
         "scoring": cfg["scoring"],
-        "sources": [(s.name, s.content_fingerprint()) for s in sources if s.enabled],
         "files": [(e.source, e.rel, e.size, e.mtime_ns, e.weight, e.opts, e.group) for e in entries],
     })
 
 
-def is_current(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAULT_MODE) -> bool:
-    meta = read_json(meta_path(home, cfg, mode))
-    if not meta or not scores_path(home, cfg, mode).is_file():
-        return False
-    entries, _ = gather(home, cfg, sources, mode)
-    return meta.get("fingerprint") == fingerprint(cfg, sources, entries, mode)
+def _pool(cfg: dict) -> ProcessPoolExecutor:
+    # fork: the default of Python 3.14 (forkserver) runs the caller's script again in every worker,
+    # and a script without `if __name__ == "__main__"` would then wait forever for data/.lock
+    return ProcessPoolExecutor(max_workers=workers(cfg), mp_context=multiprocessing.get_context("fork"))
 
 
 def _process_file(args):
@@ -162,9 +162,14 @@ def _aggregate_partition(args):
 
 
 def _split_memory(mem: str, parts: int) -> str:
-    if mem.endswith("%"):
-        return f"{max(1, int(float(mem[:-1]) / parts))}%"
-    return mem
+    """Share index.sort_memory (25%, 4G, 512M...) among the parallel sorts."""
+    m = re.fullmatch(r"([0-9.]+)([%KMGT]?)", mem.strip().upper())
+    if not m:
+        raise W44Error(f"index.sort_memory non valido: {mem!r} (usa es. 25%, 4G, 512M)")
+    n, unit = float(m[1]) / parts, m[2]
+    if unit == "%":
+        return f"{max(1, int(n))}%"
+    return f"{max(1024, int(n * 1024 ** 'KMGT'.index(unit or 'K')))}K"
 
 
 def _jaccard(a: list[int], b: list[int]) -> float:
@@ -185,31 +190,43 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
     """Rebuild the mode's scores.tsv if the inputs changed. Caller should hold the data lock.
     `cfg` must already carry the per-mode overrides (see config.mode_cfg)."""
     entries, warns = gather(home, cfg, sources, mode)
+    entries = [e for e in entries if e.weight or not e.pin]
     for w in warns:
         log.warning(w)
     if not entries:
         raise W44Error(f"nessun file da indicizzare per il mode '{mode}': esegui prima `w44 update`")
-    fp = fingerprint(cfg, sources, entries, mode)
+    fp = fingerprint(cfg, entries)
     meta = read_json(meta_path(home, cfg, mode))
     if not force and meta and meta.get("fingerprint") == fp and scores_path(home, cfg, mode).is_file():
         log.info("indice '%s' già aggiornato (%s parole)", mode, f"{meta['total_words']:,}")
         return meta
 
-    t0 = time.time()
-    idir = index_dir(home, cfg, mode)
-    tmp = idir / "tmp"
+    tmp = index_dir(home, cfg, mode) / "tmp"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
-    nw = workers(cfg)
-    log.info("indicizzo %d file da %d sorgenti con %d processi...",
-             len(entries), len({e.source for e in entries}), nw)
+    try:
+        meta = {"fingerprint": fp, "warnings": warns, **_count(home, cfg, sources, mode, entries, tmp)}
+    finally:  # several GB: don't leave them behind after an error or Ctrl-C
+        shutil.rmtree(tmp, ignore_errors=True)
+    write_json(meta_path(home, cfg, mode), meta)
+    log.info("indice '%s' pronto: %s parole uniche da %d file in %.0fs",
+             mode, f"{meta['total_words']:,}", meta["files"]["used"], meta["seconds"])
+    return meta
 
-    parts = nw
+
+def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: list[FileEntry],
+           tmp: Path) -> dict:
+    """Read all the files, sum the votes, write scores.tsv; returns the statistics."""
+    t0 = time.time()
+    parts = workers(cfg)
+    log.info("indicizzo %d file da %d sorgenti con %d processi...",
+             len(entries), len({e.source for e in entries}), parts)
+
     tasks = [(fid, str(e.path), cfg["normalize"], str(tmp / f"f{fid}"), parts, e.opts)
              for fid, e in enumerate(entries)]
     tasks.sort(key=lambda t: -entries[t[0]].size)  # big files first: better load balance
     results: dict[int, dict] = {}
-    with ProcessPoolExecutor(max_workers=nw) as ex:
+    with _pool(cfg) as ex:
         for r in ex.map(_process_file, tasks, chunksize=1):
             results[r["fid"]] = r
     log.info("lettura file completata (%.0fs)", time.time() - t0)
@@ -231,6 +248,8 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
         files_meta.append(fm)
         if r["error"] or not r["words"]:
             fm["status"] = f"skipped ({r['error'] or 'vuoto'})"
+            if r["error"] not in (None, "binary"):
+                log.warning("%s:%s saltato: %s", e.source, e.rel, r["error"])
             continue
         if sc.get("dedupe_identical", True) and r["set_hash"] in by_hash:
             fm["status"] = "identical"
@@ -271,7 +290,7 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
             for p in range(parts) if inputs[p]]
     hist: Counter = Counter()
     total = 0
-    with ProcessPoolExecutor(max_workers=nw) as ex:
+    with _pool(cfg) as ex:
         for _p, n, h in ex.map(_aggregate_partition, jobs):
             total += n
             hist.update(h)
@@ -279,13 +298,12 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
 
     log.info("unione delle partizioni (%s parole)...", f"{total:,}")
     env = {**os.environ, **sort_env()}
-    final_tmp = idir / "scores.tsv.part"
+    final_tmp = tmp / "scores.tsv"
     p2 = subprocess.run(["sort", "-m"] + RANK_KEYS + ["-T", str(tmp), "-o", str(final_tmp)]
                         + [j[5] for j in jobs], env=env, capture_output=True, text=True)
     if p2.returncode != 0:
         raise W44Error(f"sort (ranking) fallito: {p2.stderr}")
     os.replace(final_tmp, scores_path(home, cfg, mode))
-    shutil.rmtree(tmp, ignore_errors=True)
 
     per_src: dict[str, dict] = {}
     for fm in files_meta:
@@ -305,10 +323,9 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
             per_src[src.name]["version"] = st.get("version")
             per_src[src.name]["updated_at"] = st.get("updated_at")
 
-    meta = {
+    return {
         "version": INDEX_VERSION,
         "mode": mode,
-        "fingerprint": fp,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "seconds": round(time.time() - t0, 1),
         "total_words": total,
@@ -319,17 +336,4 @@ def build_index(home: Path, cfg: dict, sources: list[Source], mode: str = DEFAUL
         "histogram": [[s, c] for s, c in sorted(hist.items(), reverse=True)],
         "sources": per_src,
         "file_list": files_meta,
-        "warnings": warns,
     }
-    write_json(meta_path(home, cfg, mode), meta)
-    log.info("indice '%s' pronto: %s parole uniche da %d file in %.0fs",
-             mode, f"{total:,}", meta["files"]["used"], meta["seconds"])
-    return meta
-
-
-def iter_scores(path: Path):
-    """Yield (score, repos, minpos, word_bytes, files) in rank order."""
-    with open(path, "rb") as f:
-        for line in f:
-            s, r, p, w, n = line.rstrip(b"\n").split(b"\t")
-            yield float(s), int(r), int(p), w, int(n)

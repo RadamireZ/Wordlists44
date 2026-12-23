@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -22,10 +23,10 @@ from pathlib import Path
 from .config import DEFAULT_MODE, MODES, TIER_NAMES, Source, tier_count, validate_tiers
 from .indexer import gather, scores_path
 from .normalize import Normalizer
-from .sources import source_state
+from .sources import FileEntry, source_state
 from .util import BlockWriter, W44Error, count_lines, log, read_json, sha1_json, sort_env, write_json
 
-BUILD_VERSION = 2
+BUILD_VERSION = 3
 
 
 @dataclass
@@ -61,15 +62,17 @@ def resolve_tiers(cfg: dict, opts: BuildOptions) -> dict:
     return tiers
 
 
-def load_pins(home: Path, cfg: dict, sources: list[Source], nz: Normalizer,
-              mode: str = DEFAULT_MODE) -> dict[bytes, int]:
-    entries, _ = gather(home, cfg, sources, mode)
+def pinned_files(home: Path, cfg: dict, sources: list[Source], mode: str) -> list[FileEntry]:
+    with_pin = [s for s in sources if s.pin or any(p.pin for p in s.paths)]
+    return [e for e in gather(home, cfg, with_pin, mode)[0] if e.pin]
+
+
+def load_pins(entries: list[FileEntry], nz: Normalizer) -> dict[bytes, int]:
+    """{word: tier}; a word found in lists with different pins goes to the easiest tier."""
     pins: dict[bytes, int] = {}
     for e in entries:
-        if not e.pin:
-            continue
         t = TIER_NAMES.index(e.pin)
-        words, _, _ = nz.file_words(e.path)
+        words, _, _ = nz.file_words(e.path, e.opts, stems=False)  # only the words of the list
         for w in words:
             b = w.encode()
             if pins.get(b, 99) > t:
@@ -89,55 +92,24 @@ def _last_score(path: Path) -> float | None:
 
 
 def _prune(out_root: Path, keep: int, current: Path) -> None:
+    """Delete the oldest builds of the current mode, and those left without manifest by an
+    interruption. Only <mode>-<hash> folders: anything else (--out) belongs to the user."""
     builds = []
+    slug = current.name.rsplit("-", 1)[0]
     for d in out_root.iterdir():
-        if d.is_dir() and not d.is_symlink() and d != current and (d / "manifest.json").is_file():
-            m = read_json(d / "manifest.json", {}) or {}
-            if m.get("key"):
-                builds.append((d.stat().st_mtime, d))
+        if d == current or not re.fullmatch(re.escape(slug) + "-[0-9a-f]{8}", d.name):
+            continue
+        if (d / "manifest.json").is_file():
+            builds.append((d.stat().st_mtime, d))
+        else:
+            shutil.rmtree(d, ignore_errors=True)
     builds.sort(reverse=True)
     for _, d in builds[max(keep - 1, 0):]:
         shutil.rmtree(d, ignore_errors=True)
 
 
-def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildOptions) -> dict:
-    t0 = time.time()
-    bmode = opts.mode
-    if bmode not in MODES:
-        raise W44Error(f"mode '{bmode}' non valido (usa: {', '.join(MODES)})")
-    tiers = resolve_tiers(cfg, opts)
-    for t in TIER_NAMES[:3]:  # resolve 'N%' tiers against the corpus size
-        tiers[t]["max_words"] = tier_count(tiers[t]["max_words"], meta["total_words"])
-    nz = Normalizer(cfg["normalize"])
-    enabled = [s for s in sources if s.enabled]
-    spath = scores_path(home, cfg, bmode)
-    key = sha1_json({
-        "v": BUILD_VERSION, "index": meta["fingerprint"], "tiers": tiers, "build_mode": bmode,
-        "pins": [(s.name, s.pin_settings()) for s in enabled], "normalize": cfg["normalize"],
-    })
-    out_root = output_root(home, cfg)
-    out_dir = Path(opts.out) if opts.out else out_root / f"{_slug(bmode)}-{key[:8]}"
-    out_dir = out_dir if out_dir.is_absolute() else (Path.cwd() / out_dir)
-    mpath = out_dir / "manifest.json"
-    old = read_json(mpath)
-    if (not opts.force and old and old.get("key") == key
-            and all(Path(p).is_file() for p in old.get("files", {}).values())):
-        log.info("build già presente: %s", out_dir)
-        old["cached"] = True
-        _link_latest(out_root, out_dir)
-        return old
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    tmp = out_dir / ".tmp"
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir()
-
-    log.info("preparazione build...")
-    pins = load_pins(home, cfg, enabled, nz, bmode)
-    if pins:
-        log.info("liste pinnate: %s parole", f"{len(pins):,}")
-
-    # ---- phase 1: assign each word to one tier (ranking + pins)
+def _split(spath: Path, tiers: dict, pins: dict[bytes, int], tmp: Path) -> tuple[dict, list[Path]]:
+    """Phase 1: assign each word to one tier (ranking + pins); returns the statistics and one file per tier."""
     stats = {t: {"words": 0, "natural": 0, "pinned": 0, "score_max": None, "score_min": None}
              for t in TIER_NAMES}
     base_paths = [tmp / f"{t}.base" for t in TIER_NAMES]
@@ -209,33 +181,76 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
                     proc.stdout.close()
                     if proc.wait() != 0:
                         raise W44Error("cut fallito")
-        for wb, p in pins.items():  # pinned words the index doesn't know (should be rare)
+        for wb, p in pins.items():  # pinned words the index doesn't have
             if wb not in pins_seen:
                 put(p, wb, "pinned")
     finally:
         for bw, f in zip(bases, base_files):
             bw.flush()
             f.close()
-    log.info("tier assegnati (%.0fs)", time.time() - t0)
     imp["words"] = count_lines(base_paths[3])
     imp["natural"] = imp["words"] - imp["pinned"]
+    return stats, base_paths
 
-    # ---- phase 2: write the files (drop dirsearch %EXT% placeholder words)
-    files: dict[str, str] = {}
-    env = {**os.environ, **sort_env()}
-    for t_idx, t in enumerate(TIER_NAMES):
-        final = out_dir / f"{t}.txt"
-        part = out_dir / f".{t}.txt.part"
-        with open(part, "wb") as out:
-            r = subprocess.run(["grep", "-avF", "%EXT%", str(base_paths[t_idx])], stdout=out, env=env)
-        if r.returncode > 1:
-            raise W44Error("grep fallito")
-        os.replace(part, final)
-        log.info("%s.txt scritto (%.0fs)", t, time.time() - t0)
-        stats[t]["lines"] = count_lines(final)
-        stats[t]["bytes"] = final.stat().st_size
-        files[t] = str(final)
+
+def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildOptions) -> dict:
+    t0 = time.time()
+    bmode = opts.mode
+    if bmode not in MODES:
+        raise W44Error(f"mode '{bmode}' non valido (usa: {', '.join(MODES)})")
+    tiers = resolve_tiers(cfg, opts)
+    for t in TIER_NAMES[:3]:  # resolve 'N%' tiers against the corpus size
+        tiers[t]["max_words"] = tier_count(tiers[t]["max_words"], meta["total_words"])
+    enabled = [s for s in sources if s.enabled and bmode in s.modes]
+    pinned = pinned_files(home, cfg, enabled, bmode)
+    spath = scores_path(home, cfg, bmode)
+    key = sha1_json({
+        "v": BUILD_VERSION, "index": meta["fingerprint"], "tiers": tiers, "build_mode": bmode,
+        "pins": [(e.source, e.rel, e.pin, e.size, e.mtime_ns, e.opts) for e in pinned],
+        "normalize": cfg["normalize"],
+    })
+    out_root = output_root(home, cfg)
+    out_dir = Path(opts.out) if opts.out else out_root / f"{_slug(bmode)}-{key[:8]}"
+    out_dir = out_dir if out_dir.is_absolute() else (Path.cwd() / out_dir)
+    mpath = out_dir / "manifest.json"
+    old = read_json(mpath)
+    if (not opts.force and old and old.get("key") == key
+            and all(Path(p).is_file() for p in old.get("files", {}).values())):
+        log.info("build già presente: %s", out_dir)
+        old["cached"] = True
+        _link_latest(out_root, out_dir)
+        return old
+
+    log.info("preparazione build...")
+    pins = load_pins(pinned, Normalizer(cfg["normalize"]))
+    if pins:
+        log.info("liste pinnate: %s parole", f"{len(pins):,}")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tmp = out_dir / ".tmp"
     shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    try:
+        stats, base_paths = _split(spath, tiers, pins, tmp)
+        log.info("tier assegnati (%.0fs)", time.time() - t0)
+        # phase 2: write the files (drop dirsearch %EXT% placeholder words)
+        mpath.unlink(missing_ok=True)  # if interrupted from here on, old and new files are mixed
+        files: dict[str, str] = {}
+        env = {**os.environ, **sort_env()}
+        for t, base in zip(TIER_NAMES, base_paths):
+            final = out_dir / f"{t}.txt"
+            part = tmp / final.name
+            with open(part, "wb") as out:
+                r = subprocess.run(["grep", "-avF", "%EXT%", str(base)], stdout=out, env=env)
+            if r.returncode > 1:
+                raise W44Error("grep fallito")
+            os.replace(part, final)
+            log.info("%s scritto (%.0fs)", final.name, time.time() - t0)
+            stats[t]["lines"] = count_lines(final)
+            stats[t]["bytes"] = final.stat().st_size
+            files[t] = str(final)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     manifest = {
         "key": key,
@@ -256,7 +271,7 @@ def build(home: Path, cfg: dict, sources: list[Source], meta: dict, opts: BuildO
     write_json(mpath, manifest)
     if not opts.out:
         _link_latest(out_root, out_dir)
-        _prune(out_root, int(cfg["build"].get("keep_builds", 20)), out_dir)
+        _prune(out_root, int(cfg["build"].get("keep_builds", 5)), out_dir)
     log.info("build completata in %.0fs: %s", manifest["seconds"], out_dir)
     return manifest
 

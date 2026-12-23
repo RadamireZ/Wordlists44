@@ -6,6 +6,7 @@ name: parameter-custom
 description: liste personali di nomi di parametri (cartella custom/parameter/)
 enabled: true
 priority: 5
+weight: 0               # non votano: decidono solo il file, così aggiungere parole non fa ricalcolare le frequenze
 modes: [parameter]
 type: local
 root: custom/parameter

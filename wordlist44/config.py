@@ -64,8 +64,9 @@ DEFAULTS: dict[str, Any] = {
         "passwords": {
             "tiers": {"easy": {"max_words": 10000}, "medium": {"max_words": 200000},
                       "hard": {"max_words": 2000000}, "impossible": {}},
-            # passwords are rarely re-typed as paths: keep them verbatim
-            "normalize": {"strip_scheme": False, "stem_counts": False},
+            # passwords are rarely re-typed as paths: keep them verbatim ("#1love" is a password)
+            "normalize": {"comment_prefixes": ["# ", "#!comment"], "strip_scheme": False,
+                          "stem_counts": False},
         },
         "parameter": {
             "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
@@ -103,19 +104,13 @@ def deep_merge(base: dict, over: dict) -> dict:
 
 def find_home(explicit: str | os.PathLike | None = None) -> Path:
     """Project home = folder with config.yaml + sources/.
-    Order: argument, $W44_HOME, folder containing this package, cwd."""
-    candidates = []
-    if explicit:
-        candidates.append(Path(explicit))
-    if os.environ.get("W44_HOME"):
-        candidates.append(Path(os.environ["W44_HOME"]))
-    candidates.append(Path(__file__).resolve().parent.parent)
-    candidates.append(Path.cwd())
-    for c in candidates:
+    The argument or $W44_HOME if given, else the folder containing this package or the cwd."""
+    given = explicit or os.environ.get("W44_HOME")
+    for c in [Path(given)] if given else [Path(__file__).resolve().parent.parent, Path.cwd()]:
         if (c / "config.yaml").is_file() or (c / "sources").is_dir():
             return c.resolve()
-    if explicit:
-        raise W44Error(f"{explicit}: non contiene config.yaml né sources/")
+    if given:
+        raise W44Error(f"{given}: non contiene config.yaml né sources/")
     return Path.cwd().resolve()
 
 
@@ -168,7 +163,10 @@ def validate_tiers(tiers: dict) -> None:
         tiers[name] = t
         t["max_words"] = _norm_max_words(t.get("max_words"))
         ms = t.get("min_score")
-        t["min_score"] = None if ms in (None, "") else float(ms)
+        try:
+            t["min_score"] = None if ms in (None, "") else float(ms)
+        except (TypeError, ValueError):
+            raise W44Error(f"min_score di {name} non valido: {ms!r} (usa un numero, es. 20)")
 
 
 FORMATS = ("lines", "first-column", "csv", "nikto", "openapi", "params")
@@ -244,20 +242,6 @@ class Source:
     paths: list[PathSpec] = field(default_factory=list)
     modes: list[str] = field(default_factory=lambda: [DEFAULT_MODE])
 
-    def content_fingerprint(self) -> dict:
-        """Fields that change the frequency index (pin is applied at build time)."""
-        def strip(obj):
-            if isinstance(obj, dict):
-                return {k: strip(v) for k, v in obj.items()
-                        if k not in ("pin", "description", "homepage", "enabled", "notes")}
-            if isinstance(obj, list):
-                return [strip(x) for x in obj]
-            return obj
-        return strip(self.raw)
-
-    def pin_settings(self) -> dict:
-        return {"pin": self.pin, "paths": [(p.path, p.pin) for p in self.paths]}
-
 
 def _as_list(v: Any) -> list:
     if v is None:
@@ -328,11 +312,12 @@ def parse_source(raw: dict, file: Path) -> Source:
             raise W44Error(f"{file}: format '{fmt}' non valido (usa: {', '.join(FORMATS)})")
         if opt["count"] not in COUNT_MODES:
             raise W44Error(f"{file}: count '{opt['count']}' non valido (usa: {', '.join(COUNT_MODES)})")
+        "".encode(opt["encoding"] or "utf-8")  # LookupError if Python doesn't know it
         src.paths.append(PathSpec(
             path=str(p.get("path", "") or "").strip("/"),
             recursive=bool(opt["recursive"]),
-            include=_as_list(p.get("include")) or ["*"],
-            exclude=_as_list(p.get("exclude")),
+            include=_as_list(opt["include"]) or ["*"],
+            exclude=_as_list(opt["exclude"]),
             pin=_check_pin(p.get("pin"), f"{file}:{p.get('path')}"),
             weight=None if p.get("weight") is None else float(p["weight"]),
             format=fmt,
@@ -357,7 +342,10 @@ def load_sources(home: Path, cfg: dict) -> list[Source]:
         raw = load_yaml(f)
         if raw is None:
             continue
-        src = parse_source(raw, f)
+        try:
+            src = parse_source(raw, f)
+        except (LookupError, TypeError, ValueError) as e:  # e.g. priority: abc, encoding: utf-9
+            raise W44Error(f"{f}: {e}") from e
         if src.name in names:
             raise W44Error(f"nome sorgente duplicato '{src.name}' in {f} e {names[src.name]}")
         names[src.name] = f

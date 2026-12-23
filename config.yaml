@@ -1,5 +1,5 @@
 # Configurazione globale di wordlist44.
-# Ogni valore qui può essere sovrascritto da CLI (w44 build --easy 3000 ...) o da API.
+# I tier si possono cambiare anche da CLI (w44 webdiscovery --easy 3000 ...); da API ogni valore.
 
 paths:
   data: data                  # repo clonate, download, indice delle frequenze
@@ -9,8 +9,8 @@ paths:
 # ---------------------------------------------------------------------------
 # I 4 file. Ogni parola finisce in UN SOLO file, in ordine di frequenza:
 # le più frequenti in easy, poi medium, poi hard; impossible prende tutto il resto.
-#   max_words: quante parole al massimo. Accetta 5000, 5k, 1.5m.
-#              null = nessun limite.
+#   max_words: quante parole al massimo. Accetta 5000, 5k, 1.5m oppure 10% (delle parole
+#              totali del mode). null = nessun limite.
 #   min_score: punteggio minimo per entrare (punteggio = in quanti file compare la parola).
 #              Se una parola ha meno punti scende al tier successivo. null = nessun minimo.
 # Per decidere i numeri: `w44 stats` mostra quante parole ci sono per punteggio e
@@ -107,7 +107,8 @@ modes:
       easy: {max_words: 10000}
       medium: {max_words: 200000}
       hard: {max_words: 2000000}
-    normalize:                 # le password non sono path: tienile come sono
+    normalize:                 # le password non sono path: tienile come sono ("#1love" non è un commento)
+      comment_prefixes: ["# ", "#!comment"]
       strip_scheme: false
       stem_counts: false
   parameter:
@@ -121,11 +122,11 @@ modes:
 
 build:
   auto_update_missing: true    # al primo build scarica le sorgenti mai scaricate
-  keep_builds: 5               # build vecchie in output/ oltre questo numero vengono cancellate
+  keep_builds: 5               # per ogni mode: le build più vecchie in output/ vengono cancellate
 
 index:
   workers: 0                   # 0 = automatico (fino a 8 processi)
-  sort_memory: "25%"           # memoria per GNU sort
+  sort_memory: "25%"           # memoria totale per GNU sort (25%, 4G, 512M)
 
 http:
   timeout: 120

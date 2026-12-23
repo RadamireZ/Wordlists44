@@ -35,33 +35,32 @@ w44 passwords                         # candidati password
 w44 parameter                         # nomi di parametri HTTP
 
 w44 webdiscovery --easy 2000 --medium 20k --hard 300k   # dimensioni su misura
+w44 parameter --easy 1% --medium 10% --hard 30%         # in percentuale delle parole del mode
 w44 webdiscovery --min-score easy=25                    # solo parole in >=25 file in easy
 
-w44 stats --mode webdiscovery         # distribuzione dei punteggi e simulazione dei tier
-w44 sources --mode subdomains         # quali repo alimentano un mode
-w44 update                            # aggiorna/scarica tutte le sorgenti
+w44 update                            # aggiorna le sorgenti e ricalcola le frequenze
+w44 stats --mode subdomains           # sorgenti del mode, punteggi e simulazione dei 4 file
 ```
 
-I file finiscono in `output/<mode>-<hash>/`; `output/latest` punta all'ultima build. Rilanciare lo
-stesso build (stessi parametri, sorgenti invariate) restituisce subito la build già pronta.
+I file finiscono in `output/<mode>-<hash>/` (`base-<hash>` per webdiscovery); `output/latest` punta
+all'ultima build. Rilanciare lo stesso build (stessi parametri, sorgenti invariate) restituisce
+subito la build già pronta.
 
 ## Comandi
 
 | comando | cosa fa |
 |---|---|
-| `w44 sources [--mode M]` | elenca le sorgenti (un YAML per repo): mode, attive/disattive, versione |
-| `w44 update [nome…] [--mode M] [--missing]` | `git clone`/`fetch`+`reset` (shallow, sparse) o download HTTP condizionale |
-| `w44 index [--mode M\|all] [--force]` | ricalcola le frequenze di un mode (solo se file/config sono cambiati) |
-| `w44 stats [--mode M] [--easy N …]` | quante parole per punteggio e come verrebbero divise |
 | `w44 webdiscovery` / `subdomains` / `passwords` / `parameter` | generano i 4 file del rispettivo mode |
+| `w44 update [nome…] [--mode M] [--missing] [--force]` | scarica o aggiorna le sorgenti (git shallow e sparse, HTTP condizionale), poi ricalcola le frequenze dei mode in cui qualcosa è cambiato (`--force`: comunque) |
+| `w44 stats [--mode M] [--easy N …]` | le sorgenti del mode (versione, data, file usati, errori), quante parole per punteggio e come verrebbero divise |
 
-`build` resta disponibile come comando generico con `--mode`; `webdiscovery` ne è l'alias.
+Senza opzioni `update` lavora su tutti i mode; `stats` mostra webdiscovery.
 
 <details>
 <summary>Opzioni dei quattro mode</summary>
 
-`--easy/--medium/--hard N` (dimensione del tier: 3000, 20k, 1.5m), `--min-score TIER=N` (punteggio
-minimo per entrare, ripetibile), `-o/--out DIR`, `--update` (aggiorna prima le sorgenti),
+`--easy/--medium/--hard N` (dimensione del tier: 3000, 20k, 1.5m oppure 10%), `--min-score TIER=N`
+(punteggio minimo per entrare, ripetibile), `-o/--out DIR`, `--update` (aggiorna prima le sorgenti),
 `--force` (rigenera anche se una build identica esiste), `--json` (manifest su stdout),
 `--paths` (stampa solo `tier<TAB>percorso`).
 </details>
@@ -86,7 +85,8 @@ Le copie non devono gonfiare i voti:
 Prima di contarla, ogni riga passa per pochi passaggi (in `config.yaml` → `normalize`):
 
 1. **trim** degli spazi a inizio/fine;
-2. **commenti** (riga che inizia con `#`) scartati;
+2. **commenti** (riga che inizia con `#`) scartati; tra le password solo `# ` con lo spazio, perché
+   `#1love` è una password vera;
 3. **schema URL** rimosso tenendo il resto: `http://host/x` → `host/x` (`strip_scheme`);
 4. **lowercase** se attivo — forzato solo per `subdomains` (il DNS è case-insensitive).
 
@@ -100,27 +100,92 @@ disattivato per password e parametri). I segnaposto `%EXT%` di dirsearch non fin
 ## Le dimensioni dei 4 file
 
 In `config.yaml`, sezione `tiers`: `max_words` (quante parole) e `min_score` (in quanti file deve
-comparire per entrare). Da CLI: `--easy 3000 --medium 30k --hard 1m --min-score easy=25`.
-`max_words` accetta anche una **percentuale** dell'indice: `--easy 10%` = 10% delle parole totali di
-quel mode; si può mischiare con i numeri assoluti (es. `--easy 2000 --medium 15%`). Per scegliere i
-numeri usa `w44 stats`. Cambiare i valori rigenera i 4 file **senza** ricalcolare le frequenze. Ogni
-mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
+comparire per entrare). Da CLI: `--easy 3000 --medium 30k --hard 1m --min-score easy=25`. Per
+scegliere i numeri usa `w44 stats`. Cambiare i valori rigenera i 4 file **senza** ricalcolare le
+frequenze. Ogni mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
 
-## Liste tue e liste prioritarie
+### In percentuale
 
-- **`pin`**: nel YAML di una sorgente `pin: medium` (sorgente intera) o `pin:` su una singola voce
-  di `paths`: quelle parole stanno al massimo in quel tier (se erano più in basso salgono). Si
-  aggiungono oltre a `max_words`.
-- **`custom/`**: le tue liste locali, sempre incluse e pinnate al rispettivo tier (contano anche nella
-  frequenza). Ogni mode ha la sua cartella con dentro `easy/`, `medium/` e `hard/`: per esempio le
-  parole di `custom/passwords/easy/mie.txt` finiscono sempre in easy del mode `passwords`.
-  Una parola per riga; le righe che iniziano con `#` sono ignorate (anche tra le password).
-  I tuoi file restano fuori da git (`.gitignore`), tranne gli `example.txt`: usa un altro nome.
+Dove va un numero di parole si può scrivere una **percentuale** delle parole totali del mode (il
+totale lo mostra `w44 stats --mode M`). Se `parameter` ha 600.000 parole:
+
+```bash
+w44 parameter --easy 1% --medium 10% --hard 30%
+```
+
+| file | chiesto | parole |
+|---|---|---:|
+| `easy.txt` | 1% | 6.000 |
+| `medium.txt` | 10% | 60.000 |
+| `hard.txt` | 30% | 180.000 |
+| `impossible.txt` | il resto | 354.000 |
+
+Vale in tutti e quattro i mode, anche insieme ai numeri assoluti, e in tutti questi punti:
+
+```bash
+w44 passwords --easy 10k --medium 1% --hard 5%         # numeri e percentuali insieme
+w44 stats --mode parameter --easy 1% --medium 10%      # prova: mostra la divisione, non scrive file
+```
+
+```yaml
+modes:                         # config.yaml: il default di un mode
+  parameter:
+    tiers:
+      easy: {max_words: 1%}
+```
+
+```python
+wl.parameter(sizes={"easy": "1%", "medium": "10%"})    # da Python
+```
+
+Nei mode grandi anche l'1% è tanto: webdiscovery ha circa 65 milioni di parole, quindi 650.000.
+
+## Le tue liste: `custom/`
+
+Metti un file `.txt`, una parola per riga e con il nome che vuoi, nella cartella del **mode** e del
+**livello** in cui deve uscire:
+
+```
+custom/
+├── webdiscovery/   easy/  medium/  hard/
+├── subdomains/     easy/  medium/  hard/
+├── passwords/      easy/  medium/  hard/
+└── parameter/      easy/  medium/  hard/
+```
+
+| lista in | le parole escono in |
+|---|---|
+| `custom/webdiscovery/easy/mie.txt` | `easy.txt` di `w44 webdiscovery` |
+| `custom/passwords/medium/azienda.txt` | `medium.txt` di `w44 passwords` |
+| `custom/subdomains/hard/cliente.txt` | `hard.txt` di `w44 subdomains` |
+
+```bash
+printf 'gestionale\nportale-clienti\n' > custom/webdiscovery/easy/mie.txt
+w44 webdiscovery               # le due parole ora sono in easy.txt, e solo lì
+```
+
+**Nessuna ripetizione tra i 4 file**: anche le tue parole stanno in un solo file.
+
+- Se per frequenza era più in basso, la parola sale: `gestionale` passa da medium a easy e in medium
+  non c'è più.
+- Se era già più in alto resta dov'è: `admin` in `custom/webdiscovery/hard/` rimane in easy.
+- Se è in più cartelle vince la più facile: easy, poi medium, poi hard.
+
+Le parole che salgono e quelle nuove si aggiungono alla dimensione del file: un easy da 5.000 con
+queste due arriva a 5.002. Non votano nella frequenza, quindi dopo ogni modifica basta rilanciare
+`w44 <mode>`: rifà i 4 file senza ricalcolare le frequenze. Per `impossible` non c'è una cartella,
+perché raccoglie tutto il resto.
+
+Le righe che iniziano con `#` sono commenti (tra le password solo `# ` con lo spazio). I tuoi file
+restano fuori da git, tranne gli `example.txt`: usa un altro nome.
+
+Per fare lo stesso con una lista che non è tua c'è `pin` nel YAML della sorgente: `pin: medium`
+sulla sorgente intera o su una singola voce di `paths`.
 
 ## Sorgenti incluse
 
-Una sorgente = un file in `sources/`. Stato dal vivo con `w44 sources`; censimento ragionato per
-mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** subdomains, **8** passwords, **20** parameter
+Una sorgente = un file in `sources/`. Stato dal vivo con `w44 stats --mode M`; censimento ragionato
+per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **15** subdomains, **8** passwords, **20** parameter
 (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
@@ -318,8 +383,8 @@ wl.parameter().files["easy"]
 wl.build("webdiscovery", min_scores={"easy": 25})   # forma generica: build(mode, **opzioni)
 ```
 
-Altri metodi: `update()`, `index(mode)`, `stats(mode)`, `simulate_tiers(mode)`, `list_sources()`,
-`scores_path(mode)`. Le chiamate concorrenti si mettono in coda (lock su `data/.lock`).
+Altri metodi: `update()` (solo download), `index(mode)` (frequenze), `stats(mode)`,
+`simulate_tiers(mode)`, `list_sources()`, `scores_path(mode)`. Le chiamate concorrenti si mettono in coda (lock su `data/.lock`).
 
 <details>
 <summary>Riga di comando / altri linguaggi</summary>

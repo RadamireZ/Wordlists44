@@ -1,15 +1,27 @@
 """Tests with small local sources. Run:  python3 -m unittest discover -s tests -v"""
 from __future__ import annotations
 
+import contextlib
+import gzip
+import http.server
+import io
+import json
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import textwrap
+import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from wordlist44 import Wordlist44
+from wordlist44 import W44Error, Wordlist44
+from wordlist44.cli import main
+from wordlist44.indexer import _split_memory
 from wordlist44.normalize import Normalizer, stem_of
-from wordlist44.sources import sparse_patterns
+from wordlist44.sources import is_fetched, sparse_patterns
 from wordlist44.config import parse_source, tier_count, _norm_max_words
 
 
@@ -20,6 +32,13 @@ def write(p: Path, text: str) -> None:
 
 def lines(p) -> list[str]:
     return Path(p).read_text().splitlines()
+
+
+def w44(home: Path, *args) -> tuple[int, str]:
+    """Run the CLI; returns (exit code, stdout)."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        return main(["--home", str(home), "-q", *args]), out.getvalue()
 
 
 class Base(unittest.TestCase):
@@ -106,6 +125,20 @@ class TestIndex(Base):
         first = self.wl.scores_path().read_text().splitlines()[0].split("\t")[3]
         self.assertIn(first, ("admin", "login"))
 
+    def test_fingerprint_is_per_mode(self):
+        """A new source of another mode must not mean counting this one again."""
+        fp = self.wl.index()["fingerprint"]
+        write(self.home / "sources/sub.yaml", "type: local\nroot: lists/b\nmodes: [subdomains]\n")
+        self.assertEqual(Wordlist44(self.home).index()["fingerprint"], fp)
+
+    def test_script_without_main_guard(self):
+        """README example: the workers must not run the caller's script again (it would hang)."""
+        script = self.home / "script.py"
+        script.write_text(f"from wordlist44 import Wordlist44\nprint(Wordlist44({str(self.home)!r}).index()['total_words'])\n")
+        r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30,
+                           env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parent.parent)})
+        self.assertGreater(int(r.stdout or 0), 20, r.stderr)
+
 
 class TestBuild(Base):
     def test_tiers_disjoint_and_complete(self):
@@ -139,6 +172,37 @@ class TestBuild(Base):
         self.assertEqual(m["medium"]["natural"], 0)
         self.assertEqual(m["hard"]["natural"], 0)
         self.assertEqual(m["impossible"]["natural"], 0)
+
+    def test_pin_uses_the_file_format(self):
+        write(self.home / "lists/csv/top.txt", "count,word\n9,from-csv\n")
+        write(self.home / "sources/csv.yaml",
+              "type: local\nroot: lists/csv\npin: easy\nformat: csv\ncolumn: 2\nskip_header: true\n")
+        res = Wordlist44(self.home).build()
+        self.assertIn("from-csv", lines(res.files["easy"]))
+        self.assertNotIn("9,from-csv", self.all_lines(res))
+
+    def test_prune(self):
+        """keep_builds is per mode and never touches --out folders, even inside output/."""
+        wl = Wordlist44(self.home, {"build": {"keep_builds": 2}})
+        write(self.home / "sources/sub.yaml", "type: local\nroot: lists/b\nmodes: [subdomains]\n")
+        subs = Wordlist44(self.home).subdomains().out_dir
+        mine = wl.build(out=self.home / "output/mia").out_dir
+        (self.home / "output/base-0123abcd").mkdir()           # interrupted build, no manifest
+        dirs = [wl.build(sizes={"easy": n}).out_dir for n in range(1, 5)]
+        self.assertEqual([d.is_dir() for d in dirs], [False, False, True, True])
+        self.assertTrue(subs.is_dir() and mine.is_dir())
+        self.assertFalse((self.home / "output/base-0123abcd").exists())
+
+    def test_interrupted_build(self):
+        """Ctrl-C while the files are being replaced: no leftovers, and the mix is not reused."""
+        out = self.home / "out"
+        self.wl.build(out=out)
+        with mock.patch("wordlist44.builder.os.replace", side_effect=[None, KeyboardInterrupt]):
+            with self.assertRaises(KeyboardInterrupt):
+                self.wl.build(out=out, force=True)
+        self.assertEqual(sorted(p.name for p in out.iterdir()),
+                         ["easy.txt", "hard.txt", "impossible.txt", "medium.txt"])
+        self.assertFalse(self.wl.build(out=out).cached)
 
 
 class TestNormalize(Base):
@@ -175,7 +239,7 @@ class TestNormalize(Base):
 class TestFormats(Base):
     def setUp(self):
         super().setUp()
-        import io, json, tarfile
+        import tarfile
         write(self.home / "lists/n/db_variables", "@CGIDIRS=/cgi-bin/ /scripts/\n@ADMIN=/admin/ /adm/\n")
         write(self.home / "lists/n/db_tests",
               '"000001","","b","/TiVoConnect?Command=Q","GET","x"\n'
@@ -189,7 +253,10 @@ class TestFormats(Base):
             info = tarfile.TarInfo("routes.json")
             info.size = len(raw)
             tf.addfile(info, io.BytesIO(raw))
-        write(self.home / "lists/u/users.txt", "root\nbob\n")
+        gz = bytearray(gzip.compress(raw * 50, mtime=0))
+        gz[20:40] = b"\xff" * 20
+        (self.home / "lists/k/broken.json.gz").write_bytes(gz)       # skipped, not a crash
+        write(self.home / "lists/u/users.txt", "\ufeffroot\nbob\n# c\n\n")
         write(self.home / "lists/x/lfi.txt", "../../../etc/passwd\n/etc/shadow\n..%2f..%2fetc\n")
         write(self.home / "sources/n.yaml", "name: n\ntype: local\nroot: lists/n\npaths:\n"
               "  - path: db_tests\n    format: nikto\n    variables: db_variables\n")
@@ -201,7 +268,7 @@ class TestFormats(Base):
         write(self.home / "sources/g.yaml", "name: g\ntype: local\nroot: lists/g\ncount: folder\n")
         write(self.home / "lists/w/sp.txt", "abano terme\n")
         write(self.home / "sources/w.yaml", "name: w\ntype: local\nroot: lists/w\nspace_to: '-'\n")
-        write(self.home / "lists/c/top.txt", "# Generated 2021\nn,label\n9,ct-www\n5,ct-mail\n")
+        write(self.home / "lists/c/top.txt", "# Generated 2021\nn,label\n9,ct-www\n5,ct-mail\n1,\"two\nlines\"\n")
         write(self.home / "sources/c.yaml", "name: c\ntype: local\nroot: lists/c\nformat: csv\n"
               "column: 2\nskip_header: true\n")
         self.wl = Wordlist44(self.home)
@@ -217,6 +284,14 @@ class TestFormats(Base):
                   "/adm/login.php", "api/v1/users", "apps", "health", "~root", "~bob", "/etc/shadow",
                   "../../../etc/passwd", "abano-terme"):  # slashes/traversal kept now; space_to applied
             self.assertIn(w, c)
+        # BOM, comments and empty lines are dropped before adding the prefix; no multi-line words
+        self.assertFalse({"~", "~# c", "~\ufeffroot", "two", "lines"} & set(c))
+
+    def test_nikto_variables_change(self):
+        """New macros count even if db_tests itself is unchanged."""
+        self.assertNotIn("/amm/login.php", self.corpus())
+        write(self.home / "lists/n/db_variables", "@CGIDIRS=/cgi-bin/\n@ADMIN=/admin/ /amm/\n")
+        self.assertIn("/amm/login.php", self.corpus())
 
     def test_csv_header_after_comment(self):
         c = self.corpus()
@@ -230,7 +305,7 @@ class TestFormats(Base):
         self.assertEqual(c["wpcore-file"], 2)        # count: folder -> app1 (3 files) + app2 = 2 votes
 
 
-class TestModes(unittest.TestCase):
+class ModesHome(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="w44modes-"))
         write(self.home / "config.yaml", "index: {workers: 2}\n")
@@ -240,7 +315,8 @@ class TestModes(unittest.TestCase):
         write(self.home / "lists/subs/top.txt", "WWW\nAPI\nDev\nmail\nadmin\n")
         write(self.home / "sources/subs.yaml",
               "name: subs\ntype: local\nroot: lists/subs\nmodes: [subdomains]\n")
-        write(self.home / "lists/pw/common.txt", "password\n123456\nqwerty\nadmin\n")
+        write(self.home / "lists/pw/common.txt",
+              "#!comment: list\n# comment\npassword\n123456\nqwerty\nadmin\n#1love\n")
         write(self.home / "sources/pw.yaml", "name: pw\ntype: local\nroot: lists/pw\nmodes: [passwords]\n")
         write(self.home / "lists/par/names.txt", "# c\nid\nuserId\nuserid\nuser.name\nitems[]\n")
         write(self.home / "lists/par/top.txt",
@@ -258,6 +334,8 @@ class TestModes(unittest.TestCase):
             out += lines(res.files[t])
         return out
 
+
+class TestModes(ModesHome):
     def test_modes_isolated(self):
         self.assertEqual(set(self.wl.modes()), {"webdiscovery", "subdomains", "passwords", "parameter"})
         cwords = {ln.split("\t")[3] for ln in
@@ -281,7 +359,7 @@ class TestModes(unittest.TestCase):
     def test_passwords(self):
         res = self.wl.passwords()
         allw = self.words(res)
-        self.assertLessEqual({"password", "123456", "qwerty", "admin"}, set(allw))
+        self.assertEqual({"password", "123456", "qwerty", "admin", "#1love"}, set(allw))
         self.assertTrue(res.out_dir.name.startswith("passwords"))
 
     def test_parameter(self):
@@ -309,6 +387,133 @@ class TestModes(unittest.TestCase):
                 self.assertEqual(lines(res.files[t]), [f"{m}-{t}"])
             self.assertFalse([w for w in lines(res.files["impossible"]) if w.endswith(("-easy", "-medium", "-hard"))])
 
+    def test_custom_no_repetitions(self):
+        """A custom word is only in the easiest of its tiers, and adding one doesn't recount anything."""
+        shutil.copy(Path(__file__).resolve().parent.parent / "sources/custom.yaml", self.home / "sources")
+        write(self.home / "custom/webdiscovery/easy/example.txt", "# niente\n")
+        sizes = {"easy": 1, "medium": 1, "hard": 1}             # admin, login, index.php | index
+        fp = Wordlist44(self.home).webdiscovery(sizes=sizes).manifest["index"]["fingerprint"]
+        write(self.home / "custom/webdiscovery/easy/mie.txt", "index\nnuova.php\n")
+        write(self.home / "custom/webdiscovery/hard/mie.txt", "nuova.php\nadmin\naltra\n")
+        res = Wordlist44(self.home).webdiscovery(sizes=sizes)
+        got = {t: sorted(lines(res.files[t])) for t in res.files}
+        self.assertEqual(got, {"easy": ["admin", "index", "nuova.php"], "medium": ["login"],
+                               "hard": ["altra", "index.php"], "impossible": []})
+        self.assertEqual(res.manifest["index"]["fingerprint"], fp)
+
+
+class TestCLI(ModesHome):
+    def test_update_downloads_and_counts(self):
+        code, out = w44(self.home, "update")
+        self.assertEqual(code, 0)
+        for m in self.wl.modes():
+            self.assertIn(f"[{m}]", out)
+            self.assertTrue(self.wl.scores_path(m).is_file())
+        code, out = w44(self.home, "update", "pw", "--json")     # only the mode of that source
+        d = json.loads(out)
+        self.assertEqual(([r["name"] for r in d["sources"]], list(d["index"])), (["pw"], ["passwords"]))
+
+    def test_update_goes_on_after_errors(self):
+        (self.home / "lists/subs/top.txt").unlink()
+        (self.home / "lists/subs").rmdir()
+        code, out = w44(self.home, "update", "--json")
+        d = json.loads(out)
+        self.assertEqual(code, 2)
+        self.assertEqual([r["name"] for r in d["sources"] if not r["ok"]], ["subs"])
+        self.assertEqual([m for m, i in d["index"].items() if "error" in i], ["subdomains"])
+        self.assertEqual(d["index"]["passwords"]["total_words"], 5)
+
+    def test_stats_shows_sources(self):
+        code, out = w44(self.home, "stats", "--mode", "subdomains")   # before the first index too
+        self.assertEqual(code, 0)
+        self.assertIn("\nsubs ", out)
+        self.assertNotIn("\npw ", out)
+        self.assertIn("w44 update --mode subdomains", out)
+        w44(self.home, "update", "--mode", "subdomains")
+        d = json.loads(w44(self.home, "stats", "--mode", "subdomains", "--json")[1])
+        self.assertEqual([s["name"] for s in d["sources"]], ["subs"])
+        self.assertEqual((d["index"]["total_words"], d["simulated_tiers"]["easy"]["words"]), (5, 5))
+
+    def test_removed_commands(self):
+        for c in ("index", "sources"):
+            with self.assertRaises(SystemExit):
+                w44(self.home, c)
+
+    def test_percent(self):
+        d = json.loads(w44(self.home, "parameter", "--easy", "25%", "--medium", "50%", "--hard", "0", "--json")[1])
+        self.assertEqual([d["tiers"][t]["words"] for t in d["tiers"]], [2, 4, 0, 2])    # 8 words
+        write(self.home / "config.yaml", "modes: {parameter: {tiers: {easy: {max_words: 50%}}}}\n")
+        self.assertEqual(len(lines(Wordlist44(self.home).parameter().files["easy"])), 4)
+
+    def test_wrong_values(self):
+        for args in (["webdiscovery", "--min-score", "easy=abc"], ["webdiscovery", "--easy", "10x"]):
+            self.assertEqual(w44(self.home, *args), (1, ""))
+        self.assertEqual(w44(self.home / "nope", "stats")[0], 1)
+        write(self.home / "sources/bad.yaml", "type: local\nroot: x\nencoding: utf-9\n")
+        self.assertEqual(w44(self.home, "stats")[0], 1)
+
+
+class TestFetch(unittest.TestCase):
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp(prefix="w44fetch-"))
+        write(self.home / "config.yaml", "index: {workers: 2}\nhttp: {retries: 2, timeout: 5}\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_http(self):
+        pages, seen = {"/a.txt": b"alfa\n", "/b.txt": b"beta\n", "/cut.txt": b"gamma\ndelta\n"}, []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = pages.get(self.path)
+                self.send_response(200 if body else 404)
+                self.send_header("Content-Length", str(len(body or b"")))
+                self.end_headers()
+                first = self.path not in seen
+                seen.append(self.path)
+                self.wfile.write((body or b"")[:7 if self.path == "/cut.txt" and first else None])
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        url = f"http://127.0.0.1:{srv.server_port}"
+        yaml = f"type: http\nfiles: [{url}/a.txt, {url}/cut.txt, {url}/gone.txt]\n"
+        write(self.home / "sources/h.yaml", yaml)
+        wl = Wordlist44(self.home)
+        res = wl.update()[0]
+        self.assertFalse(res["ok"])                              # one missing file is reported...
+        self.assertIn("1 file su 3", res["error"])
+        self.assertTrue(is_fetched(wl.home, wl.cfg, wl.sources[0]))     # ...but the others are kept
+        root = self.home / "data/sources/h"
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()},
+                         {"a.txt": pages["/a.txt"], "cut.txt": pages["/cut.txt"]})   # not truncated
+        write(self.home / "sources/h.yaml", yaml.replace("gone", "b"))   # edited YAML: fetched again
+        self.assertIn("beta", lines(Wordlist44(self.home).webdiscovery().files["easy"]))
+
+    def test_git(self):
+        repo = self.home / "repo"
+        write(repo / "lists/a.txt", "alfa\n")
+        (repo / "lists/link.txt").symlink_to("/etc/hostname")
+        (repo / "etc").symlink_to("/etc")
+        git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@localhost"]
+        for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+            subprocess.run(git + cmd, check=True)
+        write(self.home / "sources/g.yaml", f"url: file://{repo}\npaths: [lists, etc]\n")
+        wl = Wordlist44(self.home)
+        self.assertTrue(wl.update()[0]["ok"])
+        self.assertEqual([f["file"] for f in wl.index()["file_list"]], ["lists/a.txt"])   # no links out
+        write(self.home / "data/sources/g/.git/index.lock", "")          # left by a killed git
+        write(repo / "lists/a.txt", "beta\n")
+        subprocess.run(git + ["commit", "-qam", "y"], check=True)
+        res = wl.update()[0]
+        self.assertTrue(res["ok"] and res["changed"], res)
+        self.assertEqual(lines(wl.webdiscovery().files["easy"]), ["beta"])
+
 
 class TestUnits(unittest.TestCase):
     def test_stem_of(self):
@@ -333,6 +538,16 @@ class TestUnits(unittest.TestCase):
         self.assertEqual(_norm_max_words("20k"), 20000)
         self.assertEqual(_norm_max_words("10%"), "10%")
         self.assertIsNone(_norm_max_words(None))
+
+    def test_split_memory(self):
+        self.assertEqual(_split_memory("25%", 8), "3%")
+        self.assertEqual(_split_memory("4G", 8), "524288K")
+        with self.assertRaises(W44Error):
+            _split_memory("tanta", 8)
+
+    def test_top_level_include_exclude(self):
+        src = parse_source({"url": "u", "exclude": ["*.bak"], "paths": ["a", {"path": "b", "exclude": []}]}, Path("x.yaml"))
+        self.assertEqual([p.exclude for p in src.paths], [["*.bak"], []])
 
 
 if __name__ == "__main__":
