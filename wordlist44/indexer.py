@@ -22,6 +22,7 @@ import shutil
 import signal
 import subprocess
 import time
+from array import array
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
@@ -30,11 +31,12 @@ from pathlib import Path
 from .config import DEFAULT_MODE, Source
 from .normalize import Normalizer
 from .sources import FileEntry, collect_files, data_dir, source_state
-from .util import BlockWriter, W44Error, log, read_json, sha1_json, sort_env, write_json
+from .util import BlockWriter, W44Error, log, memory, read_json, sha1_json, sort_env, write_json
 
 INDEX_VERSION = 5
 SKETCH_K = 128
 MASK64 = (1 << 64) - 1
+READ_MEMORY = 16  # reading a list takes up to 16 times its size (10 million passwords: 93 MB -> 1.3 GB)
 # rank: score desc, number of repos desc, best position asc, word (bytes) asc
 RANK_KEYS = ["-t", "\t", "-k1,1nr", "-k2,2nr", "-k3,3n", "-k4,4"]
 
@@ -78,41 +80,65 @@ def fingerprint(cfg: dict, entries: list[FileEntry]) -> str:
     })
 
 
-def _die_with_parent() -> None:
+_room = None  # in the workers: bytes still free for reading lists, shared by all of them
+
+
+def _start_worker(room=None) -> None:
     """Workers inherit data/.lock: if w44 is killed they must go too, or the next w44 waits forever."""
+    global _room
+    _room = room
     prctl = getattr(ctypes.CDLL(None), "prctl", None)  # Linux only
     if prctl:
         prctl(1, signal.SIGKILL)  # 1 = PR_SET_PDEATHSIG
 
 
-def _pool(cfg: dict) -> ProcessPoolExecutor:
+def _pool(cfg: dict, room: int = 0) -> ProcessPoolExecutor:
     # fork: the default of Python 3.14 (forkserver) runs the caller's script again in every worker,
     # and a script without `if __name__ == "__main__"` would then wait forever for data/.lock
-    return ProcessPoolExecutor(max_workers=workers(cfg), mp_context=multiprocessing.get_context("fork"),
-                               initializer=_die_with_parent)
+    ctx = multiprocessing.get_context("fork")
+    return ProcessPoolExecutor(max_workers=workers(cfg), mp_context=ctx,
+                               initializer=_start_worker, initargs=(ctx.Value("q", room),))
 
 
-def _process_file(args):
+def _process_file(task):
+    """Read one file as soon as it fits in the memory left by the other workers: the biggest
+    lists come first, and 8 of them together can take more than the computer has."""
+    need, args = task
+    while True:
+        with _room.get_lock():
+            if _room.value >= need:
+                _room.value -= need
+                break
+        time.sleep(0.1)
+    try:
+        return _read_file(args)
+    finally:
+        with _room.get_lock():
+            _room.value += need
+
+
+def _read_file(args):
     """Normalize one file; write its words split into `parts` partitions (by word hash),
     so the partitions can be sorted and counted in parallel."""
     fid, path, ncfg, out_prefix, parts, opts = args
     words, nlines, err = Normalizer(ncfg).file_words(Path(path), opts)
     if err or not words:
         return {"fid": fid, "lines": nlines, "words": 0, "error": err, "parts": []}
-    hashes = []
-    bufs: list[list[str]] = [[] for _ in range(parts)]
+    hashes = array("Q")
+    outs: dict[int, BlockWriter] = {}
     blake = hashlib.blake2b
-    for w, i in words.items():
-        h = int.from_bytes(blake(w.encode("utf-8", "surrogateescape"), digest_size=8).digest(), "little")
+    for word, i in words.items():
+        w = word.encode("utf-8", "surrogateescape")
+        h = int.from_bytes(blake(w, digest_size=8).digest(), "little")
         hashes.append(h)
-        bufs[h % parts].append(f"{w}\t{fid}\t{i}\n")
-    written = []
-    for p, buf in enumerate(bufs):
-        if buf:
-            with open(f"{out_prefix}.{p}.tsv", "wb") as f:
-                f.write("".join(buf).encode("utf-8", "surrogateescape"))
-            written.append(p)
-    return {"fid": fid, "lines": nlines, "words": len(words), "error": None, "parts": written,
+        p = h % parts
+        if p not in outs:
+            outs[p] = BlockWriter(open(f"{out_prefix}.{p}.tsv", "wb"), 4096)
+        outs[p].add(b"%s\t%d\t%d\n" % (w, fid, i))
+    for out in outs.values():
+        out.flush()
+        out.f.close()
+    return {"fid": fid, "lines": nlines, "words": len(words), "error": None, "parts": list(outs),
             "set_hash": f"{sum(hashes) & MASK64:016x}-{len(hashes)}",
             "sketch": heapq.nsmallest(SKETCH_K, hashes)}
 
@@ -172,13 +198,17 @@ def _aggregate_partition(args):
 
 
 def _split_memory(mem: str, parts: int) -> str:
-    """Share index.sort_memory (25%, 4G, 512M...) among the parallel sorts."""
+    """Share index.sort_memory (25%, 4G, 512M...) among the parallel sorts.
+    A percentage never takes more than half of the memory that is free now."""
     m = re.fullmatch(r"([0-9.]+)([%KMGT]?)", mem.strip().upper())
     if not m:
         raise W44Error(f"index.sort_memory non valido: {mem!r} (usa es. 25%, 4G, 512M)")
     n, unit = float(m[1]) / parts, m[2]
     if unit == "%":
-        return f"{max(1, int(n))}%"
+        total, free = memory()
+        if not total:
+            return f"{max(1, int(n))}%"
+        n, unit = min(total * n / 100, free / 2 / parts), "K"
     return f"{max(1024, int(n * 1024 ** 'KMGT'.index(unit or 'K')))}K"
 
 
@@ -232,11 +262,13 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
     log.info("indicizzo %d file da %d sorgenti con %d processi...",
              len(entries), len({e.source for e in entries}), parts)
 
-    tasks = [(fid, str(e.path), cfg["normalize"], str(tmp / f"f{fid}"), parts, e.opts)
+    room = int((memory()[1] << 10 or 1 << 62) * 0.6)  # bytes; not known outside Linux: no limit
+    tasks = [(min(e.size * READ_MEMORY, room),
+              (fid, str(e.path), cfg["normalize"], str(tmp / f"f{fid}"), parts, e.opts))
              for fid, e in enumerate(entries)]
-    tasks.sort(key=lambda t: -entries[t[0]].size)  # big files first: better load balance
+    tasks.sort(key=lambda t: -entries[t[1][0]].size)  # big files first: better load balance
     results: dict[int, dict] = {}
-    with _pool(cfg) as ex:
+    with _pool(cfg, room) as ex:
         for r in ex.map(_process_file, tasks, chunksize=1):
             results[r["fid"]] = r
     log.info("lettura file completata (%.0fs)", time.time() - t0)
@@ -246,7 +278,10 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
     thr = float(sc.get("near_duplicate_jaccard") or 0)
     min_words = int(sc.get("near_duplicate_min_words", 50))
     by_hash: dict[str, int] = {}
-    kept: list[tuple[int, int, int, list[int]]] = []  # fid, src_idx, words, sketch
+    # two sketches that agree for `thr` have at least one of their first `head` hashes in common:
+    # only those files are compared, not every pair (minutes, with 20,000 lists)
+    head = int((1 - thr) * SKETCH_K) + 1
+    kept: dict[int, list[int]] = {}  # hash -> files that have it among the first ones
     weights = [0.0] * len(entries)
     src_of = [0] * len(entries)
     inputs: list[list[str]] = [[] for _ in range(parts)]
@@ -264,15 +299,17 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
         if sc.get("dedupe_identical", True) and r["set_hash"] in by_hash:
             fm["status"] = "identical"
             fm["duplicate_of"] = entries[by_hash[r["set_hash"]]].source + ":" + entries[by_hash[r["set_hash"]]].rel
+            for p in r["parts"]:  # not needed: half of the disk space, for webdiscovery
+                (tmp / f"f{fid}.{p}.tsv").unlink()
             continue
         by_hash[r["set_hash"]] = fid
         near = None
         if 0 < thr < 1 and r["words"] >= min_words:
-            for kfid, ksrc, kwords, ksk in kept:
-                if ksrc == e.src_idx:
+            for kfid in sorted({k for h in r["sketch"][:head] for k in kept.get(h, ())}):
+                if src_of[kfid] == e.src_idx:
                     continue
-                lo, hi = sorted((r["words"], kwords))
-                if lo / hi >= thr and _jaccard(r["sketch"], ksk) >= thr:
+                lo, hi = sorted((r["words"], results[kfid]["words"]))
+                if lo / hi >= thr and _jaccard(r["sketch"], results[kfid]["sketch"]) >= thr:
                     near = kfid
                     break
         weight = e.weight
@@ -281,7 +318,8 @@ def _count(home: Path, cfg: dict, sources: list[Source], mode: str, entries: lis
             fm["duplicate_of"] = entries[near].source + ":" + entries[near].rel
             weight = 0.0
         else:
-            kept.append((fid, e.src_idx, r["words"], r["sketch"]))
+            for h in r["sketch"][:head]:
+                kept.setdefault(h, []).append(fid)
         weights[fid] = weight
         src_of[fid] = e.src_idx
         for p in r["parts"]:

@@ -163,9 +163,11 @@ def iter_raw(path: Path, opts: dict | None = None) -> Iterator[str]:
         yield from _iter_openapi(path)
         return
     with open(path, "rb") as f:
-        nul = sum(chunk.count(b"\0") for chunk in iter(lambda: f.read(1 << 20), b""))
-        if nul > f.tell() // 1000:  # a few dirty lines are not a binary file: norm drops them
-            raise ValueError("binario o UTF-16, non testo UTF-8")
+        if any(b"\0" in chunk for chunk in iter(lambda: f.read(1 << 20), b"")):
+            f.seek(0)
+            dirty = [b"\0" in line for line in f]
+            if sum(dirty) > len(dirty) / 10:  # a few dirty lines are not a binary file: norm drops them
+                raise ValueError("binario o UTF-16, non testo UTF-8")
     # a line ends at \n, \r\n or \r only: str.splitlines() would also cut at \x0b, \x1c, \x85, \u2028...
     with open(path, encoding=opts.get("encoding") or "utf-8", errors="surrogateescape") as lines:
         if lines.read(1) != "\ufeff":  # BOM
@@ -247,10 +249,10 @@ class Normalizer:
         except (OSError, ValueError, csv.Error, tarfile.TarError, zlib.error, EOFError) as e:
             return {}, n, f"{type(e).__name__}: {e}"
         if self.stems if stems is None else stems:
-            for w, pos in list(seen.items()):
+            for w in list(seen):
                 st = stem_of(w)
                 if st is not None and st not in seen:
                     st = norm(st)
                     if st is not None and st not in seen:
-                        seen[st] = pos
+                        seen[st] = seen[w]
         return seen, n, None

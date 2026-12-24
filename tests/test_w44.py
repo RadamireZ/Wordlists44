@@ -16,6 +16,7 @@ import tempfile
 import textwrap
 import threading
 import time
+import tracemalloc
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -23,7 +24,7 @@ from unittest import mock
 from wordlist44 import W44Error, Wordlist44
 from wordlist44.builder import output_root
 from wordlist44.cli import main
-from wordlist44.indexer import _split_memory
+from wordlist44.indexer import READ_MEMORY, _read_file, _split_memory
 from wordlist44.normalize import Normalizer, stem_of
 from wordlist44.sources import is_fetched, sparse_patterns
 from wordlist44.config import parse_source, tier_count, _norm_max_words
@@ -162,6 +163,34 @@ class TestIndex(Base):
                     time.sleep(.1)
         self.fail("data/.lock ancora occupato")
 
+    def test_little_memory(self):
+        """Lists that don't fit together in the free memory are read one at a time, with the same result."""
+        self.wl.index()
+        want = self.wl.scores_path().read_bytes()
+        log = self.home / "log"
+
+        def read(args):
+            with open(log, "a") as f:
+                f.write("+")
+                f.flush()
+                time.sleep(.02)
+                f.write("-")
+            return _read_file(args)
+        with mock.patch.multiple("wordlist44.indexer", memory=lambda: (1, 1), READ_MEMORY=10 ** 6, _read_file=read):
+            self.wl.index(force=True)
+        self.assertRegex(log.read_text(), r"^(\+-){5,}$")
+        self.assertEqual(self.wl.scores_path().read_bytes(), want)
+
+    def test_memory_to_read_a_list(self):
+        big = self.home / "big.txt"
+        big.write_text("".join(f"{i:08x}\n" for i in range(200_000)))
+        tracemalloc.start()
+        r = _read_file((0, str(big), {}, str(self.home / "out"), 8, {}))
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        self.assertEqual(r["words"], 200_000)
+        self.assertLess(peak, READ_MEMORY * big.stat().st_size)
+
     def test_interrupted_between_scores_and_meta(self):
         """The old meta.json must not vouch for the new scores.tsv."""
         yaml = self.home / "sources/pinned.yaml"
@@ -293,7 +322,7 @@ class TestNormalize(Base):
     def test_lines_kept_as_they_are(self):
         """Not UTF-8, odd separators inside a line, a dirty line in the file: only that line is dropped."""
         good = [b"contrase\xf1a", b"/\xb5\xc7\xc2\xbd", "a\x85b\u2028c".encode(), b"d\x0ce\x1cf"]
-        (self.home / "lists/z/raw.txt").write_bytes(b"\0\1\0junk\n" + b"\r\n".join(good) + b"\n" + b"pad\n" * 1000)
+        (self.home / "lists/z/raw.txt").write_bytes(b"\0\1\0junk\n" + b"\r\n".join(good) + b"\n" + b"pad\n" * 10)
         (self.home / "lists/z/photo").write_bytes(bytes(range(256)) * 40)
         with self.assertLogs("wordlist44", "WARNING") as logs:
             res = self.wl.build()
@@ -551,7 +580,7 @@ class TestCLI(ModesHome):
 class TestFetch(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="w44fetch-"))
-        write(self.home / "config.yaml", "index: {workers: 2}\nhttp: {retries: 2, timeout: 5}\n")
+        write(self.home / "config.yaml", "index: {workers: 2}\nhttp: {retries: 2, timeout: 5}\ngit: {parallel: 1}\n")
 
     def tearDown(self):
         shutil.rmtree(self.home, ignore_errors=True)
@@ -571,7 +600,7 @@ class TestFetch(unittest.TestCase):
                 hits.append(self.path)
                 if len(hits) == 3:
                     os.kill(os.getpid(), signal.SIGINT)
-                time.sleep(.1)
+                time.sleep(.3)
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b"x\n")
@@ -583,11 +612,13 @@ class TestFetch(unittest.TestCase):
         self.addCleanup(signal.signal, signal.SIGINT, old)
         url = self.serve(Handler)
         write(self.home / "sources/h.yaml", f"type: http\nfiles: [{', '.join(f'{url}/{i}.txt' for i in range(40))}]\n")
+        write(self.home / "sources/z.yaml", "type: local\nroot: lists\n")
         wl = Wordlist44(self.home)
         with self.assertRaises(KeyboardInterrupt):
             wl.update()
         self.assertLess(len(hits), 20)
         self.assertFalse(is_fetched(wl.home, wl.cfg, wl.sources[0]))    # a part of the files is not the source
+        self.assertFalse((self.home / "data/state/z.json").exists())    # the next source has not started
 
     def test_http(self):
         pages, seen = {"/a.txt": b"alfa\n", "/b.txt": b"beta\n", "/cut.txt": b"gamma\ndelta\n"}, []
@@ -675,7 +706,11 @@ class TestUnits(unittest.TestCase):
         self.assertEqual(_norm_max_words("32.3k"), 32300)               # 32.3 * 1000 = 32299.999...
 
     def test_split_memory(self):
-        self.assertEqual(_split_memory("25%", 8), "3%")
+        for free, want in ((24 << 20, "1048576K"), (4 << 20, "262144K")):      # KB: at most half of the free memory
+            with mock.patch("wordlist44.indexer.memory", return_value=(32 << 20, free)):
+                self.assertEqual(_split_memory("25%", 8), want)
+        with mock.patch("wordlist44.indexer.memory", return_value=(0, 0)):      # not Linux
+            self.assertEqual(_split_memory("25%", 8), "3%")
         self.assertEqual(_split_memory("4G", 8), "524288K")
         with self.assertRaises(W44Error):
             _split_memory("tanta", 8)

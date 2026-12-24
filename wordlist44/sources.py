@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -322,9 +322,13 @@ def update_sources(home: Path, cfg: dict, sources: list[Source]) -> list[dict]:
     _stop.clear()
     with ThreadPoolExecutor(max_workers=workers) as ex:
         try:
-            return list(ex.map(lambda s: update_source(home, cfg, s), sources))
+            futs = [ex.submit(update_source, home, cfg, s) for s in sources]
+            while wait(futs, timeout=0.2).not_done:  # short waits: on a busy computer a Ctrl-C can reach
+                pass                                 # another thread, but only this one can react to it
+            return [f.result() for f in futs]
         except KeyboardInterrupt:
             _stop.set()  # or the downloads in progress would first get all their files
+            ex.shutdown(wait=False, cancel_futures=True)
             raise
 
 

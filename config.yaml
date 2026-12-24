@@ -127,7 +127,7 @@ build:
 
 index:
   workers: 0                   # 0 = automatico (fino a 8 processi)
-  sort_memory: "25%"           # memoria totale per GNU sort (25%, 4G, 512M)
+  sort_memory: "25%"           # memoria per GNU sort: 4G, 512M o % del totale (mai oltre metà di quella libera)
 
 http:
   timeout: 120

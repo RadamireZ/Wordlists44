@@ -153,6 +153,15 @@ class BlockWriter:
             self.buf.clear()
 
 
+def memory() -> tuple[int, int]:
+    """Total memory and memory that programs can still take, in KB (0, 0 outside Linux)."""
+    try:
+        info = dict(line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())
+        return tuple(int(info[k].split()[0]) for k in ("MemTotal", "MemAvailable"))
+    except (OSError, KeyError):
+        return 0, 0
+
+
 def sort_env() -> dict:
     """Byte-wise, locale-independent sorting for GNU sort."""
     return {"LC_ALL": "C"}
