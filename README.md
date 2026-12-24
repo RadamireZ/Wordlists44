@@ -8,7 +8,7 @@ probabile al meno probabile: `easy.txt`, `medium.txt`, `hard.txt`, `impossible.t
 nessun dizionario di lingua, nessuna estensione aggiunta — solo le parole che stanno davvero nelle
 liste, ordinate per frequenza.
 
-Quattro **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
+Cinque **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
 
 | mode | cosa genera | default dei 4 file |
 |---|---|---|
@@ -16,6 +16,7 @@ Quattro **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le l
 | `subdomains` | label di sottodominio (per `FUZZ.dominio`, output minuscolo) | 2k / 20k / 200k |
 | `passwords` | password | 10k / 200k / 2M |
 | `parameter` | nomi di parametri HTTP (parameter discovery, per `?FUZZ=valore`) | 2k / 20k / 200k |
+| `username` | nomi utente (login web, SSH, Active Directory): di default, di servizio, `mario`, `mrossi`, `mario.rossi` | 2k / 20k / 200k |
 
 Dipendenze: solo Python ≥ 3.9, PyYAML, `git` e GNU coreutils (`sort`, `grep`, `cut`).
 
@@ -33,6 +34,7 @@ w44 webdiscovery                      # al primo giro scarica e indicizza il mod
 w44 subdomains                        # label di sottodominio (minuscole)
 w44 passwords                         # candidati password
 w44 parameter                         # nomi di parametri HTTP
+w44 username                          # nomi utente
 
 w44 webdiscovery --easy 2000 --medium 20k --hard 300k   # dimensioni su misura
 w44 parameter --easy 1% --medium 10% --hard 30%         # in percentuale delle parole del mode
@@ -50,14 +52,14 @@ subito la build già pronta.
 
 | comando | cosa fa |
 |---|---|
-| `w44 webdiscovery` / `subdomains` / `passwords` / `parameter` | generano i 4 file del rispettivo mode |
+| `w44 webdiscovery` / `subdomains` / `passwords` / `parameter` / `username` | generano i 4 file del rispettivo mode |
 | `w44 update [nome…] [--mode M] [--missing] [--force]` | scarica o aggiorna le sorgenti (git shallow e sparse, HTTP condizionale), poi ricalcola le frequenze dei mode in cui qualcosa è cambiato (`--force`: comunque) |
 | `w44 stats [--mode M] [--easy N …]` | le sorgenti del mode (versione, data, file usati, errori), quante parole per punteggio e come verrebbero divise |
 
 Senza opzioni `update` lavora su tutti i mode; `stats` mostra webdiscovery.
 
 <details>
-<summary>Opzioni dei quattro mode</summary>
+<summary>Opzioni dei cinque mode</summary>
 
 `--easy/--medium/--hard N` (dimensione del tier: 3000, 20k, 1.5m oppure 10%), `--min-score TIER=N`
 (punteggio minimo per entrare, ripetibile), `-o/--out DIR`, `--update` (aggiorna prima le sorgenti),
@@ -85,15 +87,15 @@ Le copie non devono gonfiare i voti:
 Prima di contarla, ogni riga passa per pochi passaggi (in `config.yaml` → `normalize`):
 
 1. **trim** degli spazi a inizio/fine;
-2. **commenti** (riga che inizia con `#`) scartati; tra le password solo `# ` con lo spazio, perché
-   `#1love` è una password vera;
+2. **commenti** (riga che inizia con `#`) scartati; tra password e nomi utente solo `# ` con lo
+   spazio, perché `#1love` è una password vera e `#INTERNAL` un utente vero;
 3. **schema URL** rimosso tenendo il resto: `http://host/x` → `host/x` (`strip_scheme`);
 4. **lowercase** se attivo — forzato solo per `subdomains` (il DNS è case-insensitive).
 
 Nient'altro: slash, spazi interni, lunghezza, caratteri non-ASCII **non** vengono toccati (le righe
 passano come sono, anche con byte non UTF-8, es. i path cinesi in GBK). Una riga con un TAB viene
-scartata: l'indice è un TSV e un TAB la corromperebbe. Lo stesso vale per i byte NUL. Password e
-parametri tengono anche lo schema (`strip_scheme: false`).
+scartata: l'indice è un TSV e un TAB la corromperebbe. Lo stesso vale per i byte NUL. Password,
+parametri e nomi utente tengono anche lo schema (`strip_scheme: false`).
 
 Conteggio dello **stem**: un file con `index.php` conta anche per `index` (`stem_counts`,
 solo in webdiscovery). I segnaposto `%EXT%` di dirsearch non finiscono nell'output.
@@ -121,7 +123,7 @@ w44 parameter --easy 1% --medium 10% --hard 30%
 | `hard.txt` | 30% | 180.000 |
 | `impossible.txt` | il resto | 354.000 |
 
-Vale in tutti e quattro i mode, anche insieme ai numeri assoluti, e in tutti questi punti:
+Vale in tutti e cinque i mode, anche insieme ai numeri assoluti, e in tutti questi punti:
 
 ```bash
 w44 passwords --easy 10k --medium 1% --hard 5%         # numeri e percentuali insieme
@@ -151,7 +153,8 @@ custom/
 ├── webdiscovery/   easy/  medium/  hard/
 ├── subdomains/     easy/  medium/  hard/
 ├── passwords/      easy/  medium/  hard/
-└── parameter/      easy/  medium/  hard/
+├── parameter/      easy/  medium/  hard/
+└── username/       easy/  medium/  hard/
 ```
 
 | lista in | le parole escono in |
@@ -177,8 +180,8 @@ queste due arriva a 5.002. Non votano nella frequenza, quindi dopo ogni modifica
 `w44 <mode>`: rifà i 4 file senza ricalcolare le frequenze. Per `impossible` non c'è una cartella,
 perché raccoglie tutto il resto.
 
-Le righe che iniziano con `#` sono commenti (tra le password solo `# ` con lo spazio). I tuoi file
-restano fuori da git, tranne gli `example.txt`: usa un altro nome.
+Le righe che iniziano con `#` sono commenti (tra password e nomi utente solo `# ` con lo spazio). I
+tuoi file restano fuori da git, tranne gli `example.txt`: usa un altro nome.
 
 Per fare lo stesso con una lista che non è tua c'è `pin` nel YAML della sorgente: `pin: medium`
 sulla sorgente intera o su una singola voce di `paths`.
@@ -186,8 +189,8 @@ sulla sorgente intera o su una singola voce di `paths`.
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 stats --mode M`; censimento ragionato
-per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** subdomains, **8** passwords, **20** parameter
-(3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
+per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** subdomains, **8** passwords, **20** parameter,
+**28** username (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
 <details>
 <summary><b>webdiscovery</b> — 48 sorgenti</summary>
@@ -301,6 +304,39 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** 
 - [parameter-xajkep](https://github.com/xajkep/wordlists) — discovery/parameters_mix, parameters_actions
 </details>
 
+<details>
+<summary><b>username</b> — 28 sorgenti</summary>
+
+- [username-anarchy](https://github.com/urbanadventurer/username-anarchy) — nomi utente dei forum e nomi di Facebook, in ordine di frequenza
+- [username-auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — usernames_default.txt
+- [username-beeswax](https://github.com/really-gabagool/beeswax) — utenti provati dai bot su honeypot SSH e Telnet, in ordine di frequenza
+- [username-bl4de](https://github.com/bl4de/dictionaries) — 17_usernames, 2105_usernames
+- [username-brutex](https://github.com/1N3/BruteX) — utenti semplici e di default per servizio (FTP, SSH, SMTP, SQL, telnet...)
+- [username-common-ad](https://github.com/crypt0rr/common-ad-usernames) — account di servizio visti in Active Directory
+- `username-custom` — liste personali di nomi utente (cartella custom/username/)
+- [username-defaultcreds](https://github.com/ihebski/DefaultCreds-cheat-sheet) — utenti di default di apparati e software
+- [username-duyet](https://github.com/duyet/bruteforce-database) — 38650-username-sktorrent (nomi utente veri di un forum)
+- [username-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — wordlists-user-passwd: utenti di default di Unix, Oracle, DB2, Postgres, Tomcat
+- [username-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — userNameDict + utenti di default di Tomcat, FTP, MySQL, SSH
+- [username-honeypot-2026](https://github.com/mr-r3b00t/honeypot_usersnames) — utenti provati su honeypot nel 2026
+- [username-hydra](https://github.com/vanhauser-thc/thc-hydra) — dpl4hydra_full.csv (11 mila credenziali di default di apparati)
+- [username-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — Username: più usati, nomi cinesi, MQTT
+- [username-jeanphorn](https://github.com/jeanphorn/wordlist) — usernames/admin.txt (varianti di admin)
+- [username-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/usernames, wordlists/names, utenti delle macchine HTB
+- [username-metasploit](https://github.com/rapid7/metasploit-framework) — data/wordlists: utenti di default di servizi, Unix, telecamere, IPMI...
+- [username-nmap](https://github.com/nmap/nmap) — nselib/data/usernames.lst (lista usata dagli script *-brute)
+- [username-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Others/default_users.txt
+- [username-nuclei](https://github.com/projectdiscovery/nuclei-templates) — helpers/wordlists: utenti comuni, SSH, WordPress, MySQL
+- [username-nyxgeek](https://github.com/nyxgeek/username-lists) — nome.cognome top 5000, nomi e cognomi più comuni
+- [username-probable](https://github.com/berzerk0/Probable-Wordlists) — Username_Default_ProbWL.txt (utenti tecnici e di default)
+- [username-seclists](https://github.com/danielmiessler/SecLists) — Usernames (xato, honeypot, nomi, default) + utenti di default di router e Oracle
+- [username-statistically-likely](https://github.com/insidetrust/statistically-likely-usernames) — john.smith, jsmith, johns... in ordine di probabilità, account di servizio e di test
+- [username-strupo](https://github.com/strupo/usernames) — formati aziendali (first.last, flast, lastf...) e nomi generici
+- [username-trontastic](https://github.com/nyxgeek/trontastic_usernames) — nomi e account di servizio trovati davvero su Azure, in ordine di frequenza
+- [username-web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — Brute: utenti più usati, per servizio (FTP, SSH, SMTP...) e nomi cinesi in pinyin
+- [username-wfuzz](https://github.com/xmendez/wfuzz) — wordlist/others/names.txt
+</details>
+
 ## Una sorgente = un YAML
 
 Per aggiungere una repo basta un nuovo file in `sources/`; per spegnerne una `enabled: false`.
@@ -308,7 +344,7 @@ Per aggiungere una repo basta un nuovo file in `sources/`; per spegnerne una `en
 ```yaml
 name: seclists
 enabled: true
-modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter (default: webdiscovery)
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter | username (default: webdiscovery)
 type: git             # git | http-index | http | local
 url: https://github.com/danielmiessler/SecLists.git
 paths:
@@ -323,7 +359,7 @@ paths:
 name: seclists
 enabled: true
 priority: 10          # tra copie identiche vince la priorità più bassa
-modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter (default: webdiscovery)
+modes: [webdiscovery]  # webdiscovery | subdomains | passwords | parameter | username (default: webdiscovery)
 type: git             # git | http-index | http | local
 url: https://github.com/danielmiessler/SecLists.git
 branch: master        # facoltativo (default: branch principale)
@@ -383,6 +419,7 @@ res.cached                        # True se la build esisteva già
 wl.subdomains().files["easy"]
 wl.passwords(sizes={"medium": "500k"}).files["medium"]
 wl.parameter().files["easy"]
+wl.username().files["easy"]
 wl.build("webdiscovery", min_scores={"easy": 25})   # forma generica: build(mode, **opzioni)
 ```
 
@@ -397,6 +434,7 @@ w44 -q webdiscovery --json                # manifest JSON su stdout, log su stde
 w44 -q webdiscovery --paths               # easy<TAB>/percorso/easy.txt  (una riga per tier)
 w44 -q subdomains --paths
 w44 -q parameter --paths
+w44 -q username --paths
 
 # esempio con ffuf
 eval "$(w44 -q webdiscovery --paths | awk -F'\t' '{print toupper($1)"="$2}')"

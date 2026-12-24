@@ -1,0 +1,18 @@
+name: username-fuzzdicts
+description: "TheKingOfDuck/fuzzDicts - userNameDict + utenti di default di Tomcat, FTP, MySQL, SSH"
+homepage: https://github.com/TheKingOfDuck/fuzzDicts
+enabled: true
+priority: 50
+modes: [username]
+type: git
+url: https://github.com/TheKingOfDuck/fuzzDicts.git
+branch: master
+sparse: true
+sparse_paths: ["/userNameDict", "/passwordDict/Middleware/tomcat-user.txt", "/passwordDict/ServiceWeakPass/*/*-user.txt"]
+paths:
+  - path: userNameDict
+    include: ["*.txt"]
+    exclude: ["ChinaUserName.txt", "test-phone.txt"]   # 930k nomi generati, numeri di telefono
+  - path: passwordDict/Middleware/tomcat-user.txt
+  - path: passwordDict/ServiceWeakPass
+    include: ["*-user.txt"]

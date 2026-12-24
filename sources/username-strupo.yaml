@@ -1,0 +1,16 @@
+name: username-strupo
+description: "strupo/usernames - formati aziendali (first.last, flast, lastf...) e nomi generici"
+homepage: https://github.com/strupo/usernames
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/strupo/usernames.git
+branch: master
+sparse: true
+count: source               # stessi nomi in formati diversi: un voto solo
+paths:
+  - path: ""
+    include: ["*.txt"]
+    exclude: ["FIRSTNAMES_LONG.txt", "FLAST.txt",      # copie in maiuscolo
+              "formatfinder.txt", "2initials.txt"]     # numeri a caso, tutte le coppie di lettere

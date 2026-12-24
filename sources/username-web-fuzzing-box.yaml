@@ -1,0 +1,18 @@
+name: username-web-fuzzing-box
+description: "gh0stkey/Web-Fuzzing-Box - Brute: utenti più usati, per servizio (FTP, SSH, SMTP...) e nomi cinesi in pinyin"
+homepage: https://github.com/gh0stkey/Web-Fuzzing-Box
+enabled: true
+priority: 50
+modes: [username]
+type: git
+url: https://github.com/gh0stkey/Web-Fuzzing-Box.git
+branch: main
+sparse: true
+sparse_paths: ["/Brute/Username", "/Brute/Application/*/Username.txt", "/Brute/Full_Name/Fullname_Pinyin*.txt"]
+paths:
+  - path: Brute/Username
+  - path: Brute/Application
+    include: ["*/Username.txt"]
+  - path: Brute/Full_Name
+    include: ["Fullname_Pinyin*.txt"]
+    count: folder                         # stessi nomi in 4 formati: insieme un voto solo

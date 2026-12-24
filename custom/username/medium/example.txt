@@ -1,0 +1,2 @@
+# un nome utente per riga (es. mario.rossi); le righe che iniziano con "# " (cancelletto e spazio) sono ignorate
+# Scrivi i tuoi in un altro file (es. mie.txt): questo example.txt finisce su git, gli altri no.

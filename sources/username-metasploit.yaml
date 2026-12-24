@@ -1,0 +1,20 @@
+# Singoli file: la repo intera è enorme.
+name: username-metasploit
+description: "rapid7/metasploit-framework - data/wordlists: utenti di default di servizi, Unix, telecamere, IPMI..."
+homepage: https://github.com/rapid7/metasploit-framework
+enabled: true
+priority: 40
+modes: [username]
+type: http
+files:
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/default_users_for_services_unhash.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/unix_users.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/http_default_users.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/tomcat_mgr_default_users.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/postgres_default_user.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/db2_default_user.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/ipmi_users.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/mirai_user.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/idrac_default_user.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/multi_vendor_cctv_dvr_users.txt
+  - https://raw.githubusercontent.com/rapid7/metasploit-framework/master/data/wordlists/rservices_from_users.txt

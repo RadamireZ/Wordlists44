@@ -1,0 +1,14 @@
+name: username-brutex
+description: "1N3/BruteX - utenti semplici e di default per servizio (FTP, SSH, SMTP, SQL, telnet...)"
+homepage: https://github.com/1N3/BruteX
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/1N3/BruteX.git
+branch: master
+sparse: true
+count: source               # una lista per servizio, quasi uguali tra loro
+paths:
+  - path: wordlists
+    include: ["simple-users.txt", "windows-users.txt", "*_defuser.lst"]

@@ -1,0 +1,15 @@
+name: username-nuclei
+description: "projectdiscovery/nuclei-templates - helpers/wordlists: utenti comuni, SSH, WordPress, MySQL"
+homepage: https://github.com/projectdiscovery/nuclei-templates
+enabled: true
+priority: 40
+modes: [username]
+type: git
+url: https://github.com/projectdiscovery/nuclei-templates.git
+branch: main
+sparse: true
+paths:
+  - path: helpers/wordlists/user-list.txt
+  - path: helpers/wordlists/ssh-users.txt
+  - path: helpers/wordlists/wp-users.txt
+  - path: helpers/wordlists/mysql-users.txt

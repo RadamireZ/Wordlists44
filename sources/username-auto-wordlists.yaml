@@ -1,0 +1,12 @@
+name: username-auto-wordlists
+description: "carlospolop/Auto_Wordlists - usernames_default.txt"
+homepage: https://github.com/carlospolop/Auto_Wordlists
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/carlospolop/Auto_Wordlists.git
+branch: main
+sparse: true
+paths:
+  - path: wordlists/usernames_default.txt

@@ -1,0 +1,17 @@
+name: username-insightglacier
+description: "insightglacier/Dictionary-Of-Pentesting - Username: più usati, nomi cinesi, MQTT"
+homepage: https://github.com/insightglacier/Dictionary-Of-Pentesting
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/insightglacier/Dictionary-Of-Pentesting.git
+branch: master
+sparse: true
+paths:
+  - path: Username
+    include: ["Top_CN_Mail_Name.txt", "name_top500_CN.txt", "name_top10000_CN.txt", "ChinesName.txt"]
+    count: folder                         # nomi cinesi: insieme un voto solo
+  - path: Username
+    include: ["Top20_Admin_Users.txt", "user_top20.txt", "usernametop500.txt", "usernames_5000.txt",
+              "mqtt_usernames.txt", "commonuser.dict"]

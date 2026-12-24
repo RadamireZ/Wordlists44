@@ -2,11 +2,11 @@
 
 Censimento fatto il 14/12/2026 (aggiornato il 23/12/2026) con la search API di GitHub e un
 controllo dei file di ogni repo. ★ = stelle, "push" = ultimo commit. Ogni repo usata ha il suo
-YAML in `sources/`, con `modes:` che dice a quale/i dei quattro mode appartiene.
+YAML in `sources/`, con `modes:` che dice a quale/i dei cinque mode appartiene.
 
 Le sezioni A–C sono le repo del mode **webdiscovery** (path / content discovery). I mode
-**subdomains**, **passwords** e **parameter** hanno le loro repo nella sezione D. Il tool è un puro
-aggregatore: non genera parole (niente permutazioni, parole simili o dizionari di lingua).
+**subdomains**, **passwords**, **parameter** e **username** hanno le loro repo nella sezione D. Il
+tool è un puro aggregatore: non genera parole (niente permutazioni, parole simili o dizionari di lingua).
 
 ## A. Usate di default (`enabled: true`)
 
@@ -161,3 +161,42 @@ Tutte lette con `format: params` (tiene solo il nome: `?id={payload}` → `id`).
 | parameter-custom | cartella `custom/parameter/` | – | le tue liste, pinnate a easy/medium/hard |
 
 > Non aggiunte perché copie: **OctaYus**, **orwagodfather** e **bl4de `urlparams_medium`** (= Arjun large); **bl4de `urlparams_large`** (= samlists lowercase); **HacktivistRO** e **whiteknight7** (= lista backslash-powered-scanner di parameth); **7dog7/bottleneckOsmosis** (= insightglacier `parameter.txt`). Scartate per il contenuto: **OneListForAll `parameters_*`** (file con dati binari, URL e dork), **insightglacier `httparchive_parameters`** (versione 2020 di quella Assetnote), **fuzzDicts `dir/js/php.txt`** (nomi di file e cartelle).
+
+### Mode `username` (login web, SSH, Active Directory)
+
+Maiuscole e minuscole restano distinte (`ADMIN` su IPMI e `PlcmSpIp` sui telefoni Polycom sono utenti
+veri). Le repo con molte liste fatte con gli stessi nomi votano una volta sola (`count`): altrimenti i
+nomi di persona riempirebbero da soli easy, lasciando fuori `docker`, `ansible` o `www-data`.
+
+| YAML | Repo | ★ | cosa prende |
+|---|---|---:|---|
+| username-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) | 75.5k | `Usernames` (xato da 8,3M per frequenza, honeypot, nomi, default di CIRT/SAP/MSSQL) + utenti di default di 232 marche di router e Oracle EBS |
+| username-statistically-likely | [insidetrust/statistically-likely-usernames](https://github.com/insidetrust/statistically-likely-usernames) | 1.5k | `john.smith`, `jsmith`, `johns`, `jjs`… in ordine di probabilità (censimento USA e Facebook), account di servizio, di test, luoghi; `count: source` = 36 liste degli stessi nomi, un voto |
+| username-trontastic | [nyxgeek/trontastic_usernames](https://github.com/nyxgeek/trontastic_usernames) | 19 | nomi e account di servizio trovati davvero su Azure (2025), per frequenza |
+| username-nyxgeek | [nyxgeek/username-lists](https://github.com/nyxgeek/username-lists) | 241 | `nome.cognome` top 5000, nomi top 100, cognomi top 50 (non le liste di e-mail) |
+| username-anarchy | [urbanadventurer/username-anarchy](https://github.com/urbanadventurer/username-anarchy) | 1.5k | nomi utente dei forum (69k) e nomi/cognomi di Facebook, per frequenza; `count: folder` |
+| username-beeswax | [really-gabagool/beeswax](https://github.com/really-gabagool/beeswax) | 1 | 4.461 utenti provati dai bot su honeypot SSH e Telnet (novembre-dicembre 2026), per frequenza |
+| username-honeypot-2026 | [mr-r3b00t/honeypot_usersnames](https://github.com/mr-r3b00t/honeypot_usersnames) | 1 | 31.769 utenti provati su honeypot (gennaio 2026) |
+| username-metasploit | [rapid7/metasploit-framework](https://github.com/rapid7/metasploit-framework) | 39.9k | `data/wordlists`, 11 file singoli via HTTP: default di servizi, Unix, HTTP, Tomcat, Postgres, DB2, IPMI, iDRAC, Mirai, telecamere |
+| username-nmap | [nmap/nmap](https://github.com/nmap/nmap) | 14.3k | `nselib/data/usernames.lst` (script `*-brute`) |
+| username-hydra | [vanhauser-thc/thc-hydra](https://github.com/vanhauser-thc/thc-hydra) | 12.7k | `dpl4hydra_full.csv`, colonna utente (~1.400 utenti di default di apparati; repo archiviata) |
+| username-defaultcreds | [ihebski/DefaultCreds-cheat-sheet](https://github.com/ihebski/DefaultCreds-cheat-sheet) | 6.9k | colonna utente del CSV (~1.100 utenti di default) |
+| username-nuclei | [projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates) | 13.6k | `helpers/wordlists`: user-list, ssh-users, wp-users, mysql-users |
+| username-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | 9.4k | `Username_Default_ProbWL.txt` (utenti tecnici e di default) |
+| username-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | 9.0k | `wordlists-user-passwd`: utenti di default HTTP, Oracle, DB2, Postgres, Tomcat, Unix |
+| username-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | `userNameDict` (senza i 930k nomi generati) + utenti di Tomcat, FTP, MySQL, SSH |
+| username-wfuzz | [xmendez/wfuzz](https://github.com/xmendez/wfuzz) | 6.6k | `wordlist/others/names.txt` |
+| username-web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | 2.8k | `Brute`: top 20 e top 500, 20 servizi (FTP, SSH, SMTP, RDP…), nomi cinesi in pinyin |
+| username-kkrypt0nn | [kkrypt0nn/wordlists](https://github.com/kkrypt0nn/wordlists) | 2.4k | `wordlists/usernames`, `wordlists/names`, utenti delle macchine HTB |
+| username-brutex | [1N3/BruteX](https://github.com/1N3/BruteX) | 2.3k | utenti semplici e di default per servizio; `count: source` |
+| username-insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | 2.1k | `Username`: top 20 e 500, caselle di posta cinesi, MQTT |
+| username-jeanphorn | [jeanphorn/wordlist](https://github.com/jeanphorn/wordlist) | 1.9k | `usernames/admin.txt` (varianti di admin) |
+| username-duyet | [duyet/bruteforce-database](https://github.com/duyet/bruteforce-database) | 1.8k | `38650-username-sktorrent.txt` (nomi utente veri di un forum) |
+| username-auto-wordlists | [carlospolop/Auto_Wordlists](https://github.com/carlospolop/Auto_Wordlists) | 1.4k | `usernames_default.txt` |
+| username-bl4de | [bl4de/dictionaries](https://github.com/bl4de/dictionaries) | 256 | 17_usernames, 2105_usernames |
+| username-nu11pointer | [nu11pointer/fuzzlists](https://github.com/nu11pointer/fuzzlists) | 106 | `Others/default_users.txt` |
+| username-strupo | [strupo/usernames](https://github.com/strupo/usernames) | 18 | formati aziendali (`first.last`, `flast`, `lastf`…) e nomi generici; `count: source` |
+| username-common-ad | [crypt0rr/common-ad-usernames](https://github.com/crypt0rr/common-ad-usernames) | 7 | account di servizio visti in Active Directory |
+| username-custom | cartella `custom/username/` | – | le tue liste, pinnate a easy/medium/hard |
+
+> Non aggiunte perché copie: **HacktivistRO `common-usernames`** e **OneListForAll `usernames_short`** (= xato di SecLists, spezzata o ripulita); **lurescope/top-attack-lists** (la versione da 1000 è già in SecLists). Scartate per il contenuto: **attackdebris/kerberos_enum_userlists** (tutta in maiuscolo: `A.SMITH`); **duyet** e **jeanphorn `usernames.txt`** (dizionari di inglese); **fuzzDicts `ChinaUserName.txt`** (930k nomi generati); **insightglacier `CEH_Usernames`** e **`faithwriters`** (password); le liste di e-mail; **twitter-usernames-wordlist** (212 MB di account social).

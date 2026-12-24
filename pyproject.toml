@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wordlist44"
 version = "0.1.0"
-description = "Aggrega le wordlist da GitHub/CDN e le divide per frequenza in 4 liste: easy, medium, hard, impossible (mode: webdiscovery, subdomains, passwords, parameter)"
+description = "Aggrega le wordlist da GitHub/CDN e le divide per frequenza in 4 liste: easy, medium, hard, impossible (mode: webdiscovery, subdomains, passwords, parameter, username)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["PyYAML>=5.1"]

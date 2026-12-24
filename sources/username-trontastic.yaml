@@ -1,0 +1,15 @@
+name: username-trontastic
+description: "nyxgeek/trontastic_usernames - nomi e account di servizio trovati davvero su Azure, in ordine di frequenza"
+homepage: https://github.com/nyxgeek/trontastic_usernames
+enabled: true
+priority: 20
+modes: [username]
+type: git
+url: https://github.com/nyxgeek/trontastic_usernames.git
+branch: main
+sparse: true
+paths:
+  - path: ""
+    recursive: false
+    include: ["trontastic_*.txt"]
+  - path: surveys/service_account_survey_combined.txt

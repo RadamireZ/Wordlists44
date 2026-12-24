@@ -1,0 +1,15 @@
+name: username-hydra
+description: "vanhauser-thc/thc-hydra - dpl4hydra_full.csv (11 mila credenziali di default di apparati)"
+homepage: https://github.com/vanhauser-thc/thc-hydra
+enabled: true
+priority: 50
+modes: [username]
+type: git
+url: https://github.com/vanhauser-thc/thc-hydra.git
+branch: master
+sparse: true
+# righe "marca,modello,versione,accesso,utente,password,..."
+format: csv
+column: 5
+paths:
+  - path: dpl4hydra_full.csv

@@ -1,0 +1,23 @@
+name: username-seclists
+description: "danielmiessler/SecLists - Usernames (xato, honeypot, nomi, default) + utenti di default di router e Oracle"
+homepage: https://github.com/danielmiessler/SecLists
+enabled: true
+priority: 10
+modes: [username]
+type: git
+url: https://github.com/danielmiessler/SecLists.git
+branch: master
+sparse: true
+sparse_paths: ["/Usernames",
+               "/Passwords/Default-Credentials/Routers/*_default-users.txt",
+               "/Passwords/Default-Credentials/Oracle EBS userlist.txt"]
+paths:
+  - path: Usernames/Names
+    count: folder                         # nomi di persona paese per paese: insieme un voto solo
+  - path: Usernames
+    include: ["*.txt"]
+    exclude: ["CommonAdminBase64.txt"]    # pezzi in base64, non nomi utente
+  - path: Passwords/Default-Credentials/Routers
+    include: ["*_default-users.txt"]
+    count: folder                         # 232 liste minuscole, una per marca: insieme un voto solo
+  - path: Passwords/Default-Credentials/Oracle EBS userlist.txt

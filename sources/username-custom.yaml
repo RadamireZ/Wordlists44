@@ -1,0 +1,19 @@
+# Le TUE liste per il mode username, come custom.yaml: metti file .txt in
+#   custom/username/easy/    -> queste parole finiscono SEMPRE in easy (se erano più in basso salgono)
+#   custom/username/medium/  -> sempre al massimo in medium
+#   custom/username/hard/    -> sempre al massimo in hard
+name: username-custom
+description: liste personali di nomi utente (cartella custom/username/)
+enabled: true
+priority: 5
+weight: 0               # non votano: decidono solo il file, così aggiungere parole non fa ricalcolare le frequenze
+modes: [username]
+type: local
+root: custom/username
+paths:
+  - path: easy
+    pin: easy
+  - path: medium
+    pin: medium
+  - path: hard
+    pin: hard

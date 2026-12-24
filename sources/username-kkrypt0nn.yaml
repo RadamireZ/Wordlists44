@@ -1,0 +1,16 @@
+name: username-kkrypt0nn
+description: "kkrypt0nn/wordlists - wordlists/usernames, wordlists/names, utenti delle macchine HTB"
+homepage: https://github.com/kkrypt0nn/wordlists
+enabled: true
+priority: 30
+modes: [username]
+type: git
+url: https://github.com/kkrypt0nn/wordlists.git
+branch: main
+sparse: true
+paths:
+  - path: wordlists/usernames
+    exclude: ["common_admin_base64.txt"]    # pezzi in base64, non nomi utente
+  - path: wordlists/names
+    count: folder                           # nomi di persona paese per paese: insieme un voto solo
+  - path: wordlists/htb/users.txt

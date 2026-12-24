@@ -1,0 +1,12 @@
+name: username-duyet
+description: "duyet/bruteforce-database - 38650-username-sktorrent (nomi utente veri di un forum)"
+homepage: https://github.com/duyet/bruteforce-database
+enabled: true
+priority: 50
+modes: [username]
+type: git
+url: https://github.com/duyet/bruteforce-database.git
+branch: master
+sparse: true
+paths:
+  - path: 38650-username-sktorrent.txt      # non usernames.txt: è un dizionario di inglese

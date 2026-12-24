@@ -1,0 +1,12 @@
+name: username-honeypot-2026
+description: "mr-r3b00t/honeypot_usersnames - utenti provati su honeypot nel 2026"
+homepage: https://github.com/mr-r3b00t/honeypot_usersnames
+enabled: true
+priority: 30
+modes: [username]
+type: git
+url: https://github.com/mr-r3b00t/honeypot_usersnames.git
+branch: main
+sparse: true
+paths:
+  - path: users.txt

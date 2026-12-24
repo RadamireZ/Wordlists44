@@ -1,0 +1,14 @@
+name: username-nyxgeek
+description: "nyxgeek/username-lists - nome.cognome top 5000, nomi e cognomi più comuni"
+homepage: https://github.com/nyxgeek/username-lists
+enabled: true
+priority: 40
+modes: [username]
+type: git
+url: https://github.com/nyxgeek/username-lists.git
+branch: master
+sparse: true
+paths:
+  - path: usernames-first.last_top5000.txt
+  - path: first-names_top100_lower.txt
+  - path: last-names_top50_lower.txt

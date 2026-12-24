@@ -1,10 +1,11 @@
 """Command line: w44 <command>.  Run `w44 -h` or `w44 <command> -h`.
 
-Four gobuster-style modes, each aggregating its own wordlists into easy/medium/hard/impossible:
+Five gobuster-style modes, each aggregating its own wordlists into easy/medium/hard/impossible:
     w44 webdiscovery   web paths / content discovery (default)
     w44 subdomains     subdomain labels
     w44 passwords      password candidates
     w44 parameter      HTTP parameter names
+    w44 username       usernames (login, SSH, Active Directory...)
 """
 from __future__ import annotations
 
@@ -177,7 +178,8 @@ def _add_common_build(p) -> None:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="w44", description="Wordlist da tutte le repo, divise per frequenza in "
-                                "easy/medium/hard/impossible. Quattro mode: webdiscovery, subdomains, passwords, parameter.")
+                                "easy/medium/hard/impossible. Cinque mode: webdiscovery, subdomains, passwords, "
+                                "parameter, username.")
     ap.add_argument("--home", help="cartella del progetto (config.yaml, sources/); default: $W44_HOME o questa")
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("-q", "--quiet", action="store_true")
@@ -198,7 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_stats)
 
-    # ---- the four gobuster-style modes (aggregation only)
+    # ---- the five gobuster-style modes (aggregation only)
     p = sub.add_parser("webdiscovery", help="web paths / content discovery (il mode di default)")
     _add_common_build(p)
     p.set_defaults(mode="webdiscovery")
@@ -214,6 +216,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("parameter", help="nomi di parametri HTTP (parameter discovery, per ?FUZZ=valore)")
     _add_common_build(p)
     p.set_defaults(mode="parameter")
+
+    p = sub.add_parser("username", help="nomi utente (login web, SSH, Active Directory...)")
+    _add_common_build(p)
+    p.set_defaults(mode="username")
     return ap
 
 

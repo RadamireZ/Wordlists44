@@ -428,6 +428,9 @@ class ModesHome(unittest.TestCase):
               "Top 25 Parameters\n\n?id={payload}\n&page=\ncmd{payload}\ndebug=true\n")
         write(self.home / "sources/par.yaml",
               "name: par\ntype: local\nroot: lists/par\nmodes: [parameter]\nformat: params\n")
+        write(self.home / "lists/user/names.txt", "# c\nroot\nADMIN\nadmin\nmario.rossi\n#INTERNAL\n")
+        write(self.home / "lists/user/top.txt", "admin\n")
+        write(self.home / "sources/user.yaml", "name: user\ntype: local\nroot: lists/user\nmodes: [username]\n")
         self.wl = Wordlist44(self.home)
 
     def tearDown(self):
@@ -442,7 +445,7 @@ class ModesHome(unittest.TestCase):
 
 class TestModes(ModesHome):
     def test_modes_isolated(self):
-        self.assertEqual(set(self.wl.modes()), {"webdiscovery", "subdomains", "passwords", "parameter"})
+        self.assertEqual(set(self.wl.modes()), {"webdiscovery", "subdomains", "passwords", "parameter", "username"})
         cwords = {ln.split("\t")[3] for ln in
                   (self.wl.index("webdiscovery"), self.wl.scores_path("webdiscovery").read_text())[1].splitlines()}
         swords = {ln.split("\t")[3] for ln in
@@ -476,6 +479,12 @@ class TestModes(ModesHome):
         self.assertEqual(set(self.words(res)),
                          {"id", "userId", "userid", "user.name", "items[]", "page", "cmd", "debug"})
         self.assertEqual(lines(res.files["easy"])[0], "id")      # in both files -> first
+
+    def test_username(self):
+        res = self.wl.username()
+        # case kept, no stem of mario.rossi, #INTERNAL is not a comment
+        self.assertEqual(set(self.words(res)), {"admin", "ADMIN", "root", "mario.rossi", "#INTERNAL"})
+        self.assertEqual(lines(res.files["easy"])[0], "admin")   # in both files -> first
 
     def test_custom_per_mode(self):
         """Shipped *custom.yaml: each mode reads only its own folders, words land in their tier."""

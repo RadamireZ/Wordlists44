@@ -1,0 +1,18 @@
+name: username-statistically-likely
+description: "insidetrust/statistically-likely-usernames - john.smith, jsmith, johns... in ordine di probabilità, account di servizio e di test"
+homepage: https://github.com/insidetrust/statistically-likely-usernames
+enabled: true
+priority: 20
+modes: [username]
+type: git
+url: https://github.com/insidetrust/statistically-likely-usernames.git
+branch: master
+sparse: true
+sparse_paths: ["/*.txt", "/facebook-base-lists", "/us-census-base-lists"]
+# 36 liste ricavate dagli stessi nomi: vota la repo, non il singolo file, altrimenti
+# i nomi di persona riempirebbero da soli easy.txt
+count: source
+paths:
+  - path: ""
+    include: ["*.txt"]
+    exclude: ["weak-corporate-passwords/*", "john.smith-at-example.com.txt"]

@@ -1,0 +1,12 @@
+name: username-beeswax
+description: "really-gabagool/beeswax - utenti provati dai bot su honeypot SSH e Telnet, in ordine di frequenza"
+homepage: https://github.com/really-gabagool/beeswax
+enabled: true
+priority: 20
+modes: [username]
+type: git
+url: https://github.com/really-gabagool/beeswax.git
+branch: main
+sparse: true
+paths:
+  - path: honeypot_usernames.txt

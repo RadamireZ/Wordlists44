@@ -1,0 +1,12 @@
+name: username-probable
+description: "berzerk0/Probable-Wordlists - Username_Default_ProbWL.txt (utenti tecnici e di default)"
+homepage: https://github.com/berzerk0/Probable-Wordlists
+enabled: true
+priority: 40
+modes: [username]
+type: git
+url: https://github.com/berzerk0/Probable-Wordlists.git
+branch: master
+sparse: true
+paths:
+  - path: Dictionary-Style/Technical_and_Default/Username_Default_ProbWL.txt

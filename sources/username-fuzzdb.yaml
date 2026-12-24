@@ -1,0 +1,17 @@
+name: username-fuzzdb
+description: "fuzzdb-project/fuzzdb - wordlists-user-passwd: utenti di default di Unix, Oracle, DB2, Postgres, Tomcat"
+homepage: https://github.com/fuzzdb-project/fuzzdb
+enabled: true
+priority: 50
+modes: [username]
+type: git
+url: https://github.com/fuzzdb-project/fuzzdb.git
+branch: master
+sparse: true
+paths:
+  - path: wordlists-user-passwd/generic-listpairs/http_default_users.txt
+  - path: wordlists-user-passwd/oracle/oracle_logins.txt
+  - path: wordlists-user-passwd/db2/db2_default_user.txt
+  - path: wordlists-user-passwd/postgres/postgres_default_user.txt
+  - path: wordlists-user-passwd/tomcat/tomcat_mgr_default_users.txt
+  - path: wordlists-user-passwd/unix-os/unix_users.txt

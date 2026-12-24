@@ -1,0 +1,9 @@
+name: username-nmap
+description: "nmap/nmap - nselib/data/usernames.lst (lista usata dagli script *-brute)"
+homepage: https://github.com/nmap/nmap
+enabled: true
+priority: 40
+modes: [username]
+type: http
+files:
+  - https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/usernames.lst

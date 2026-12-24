@@ -15,7 +15,7 @@ TIER_NAMES = ("easy", "medium", "hard", "impossible")
 PIN_TIERS = TIER_NAMES[:3]
 SOURCE_TYPES = ("git", "http-index", "http", "local")
 # gobuster-style modes: each generates its own kind of list from its own sources + index
-MODES = ("webdiscovery", "subdomains", "passwords", "parameter")
+MODES = ("webdiscovery", "subdomains", "passwords", "parameter", "username")
 DEFAULT_MODE = "webdiscovery"
 
 DEFAULTS: dict[str, Any] = {
@@ -74,6 +74,13 @@ DEFAULTS: dict[str, Any] = {
                       "hard": {"max_words": 200000}, "impossible": {}},
             # parameter names are case-sensitive and "user.name" is not a file with an extension
             "normalize": {"strip_scheme": False, "stem_counts": False},
+        },
+        "username": {
+            "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
+                      "hard": {"max_words": 200000}, "impossible": {}},
+            # same for "john.smith"; case kept: PlcmSpIp and ADMIN are real accounts, like "#INTERNAL"
+            "normalize": {"comment_prefixes": ["# ", "#!comment"], "strip_scheme": False,
+                          "stem_counts": False},
         },
     },
     "build": {"auto_update_missing": True, "keep_builds": 5},

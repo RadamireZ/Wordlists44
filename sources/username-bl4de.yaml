@@ -1,0 +1,13 @@
+name: username-bl4de
+description: "bl4de/dictionaries - 17_usernames, 2105_usernames"
+homepage: https://github.com/bl4de/dictionaries
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/bl4de/dictionaries.git
+branch: master
+sparse: true
+paths:
+  - path: 17_usernames.txt
+  - path: 2105_usernames.txt

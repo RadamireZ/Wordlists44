@@ -1,0 +1,18 @@
+name: username-anarchy
+description: "urbanadventurer/username-anarchy - nomi utente dei forum e nomi di Facebook, in ordine di frequenza"
+homepage: https://github.com/urbanadventurer/username-anarchy
+enabled: true
+priority: 30
+modes: [username]
+type: git
+url: https://github.com/urbanadventurer/username-anarchy.git
+branch: master
+sparse: true
+# top 100, 1000, 10000 della stessa classifica: vota la cartella
+count: folder
+paths:
+  - path: names/forums
+    include: ["*.txt"]
+    exclude: ["notes.txt", "*-with-count.txt"]
+  - path: names/facebook
+    include: ["*.txt"]

@@ -1,0 +1,12 @@
+name: username-jeanphorn
+description: "jeanphorn/wordlist - usernames/admin.txt (varianti di admin)"
+homepage: https://github.com/jeanphorn/wordlist
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/jeanphorn/wordlist.git
+branch: master
+sparse: true
+paths:
+  - path: usernames/admin.txt               # non usernames.txt: è un dizionario di inglese

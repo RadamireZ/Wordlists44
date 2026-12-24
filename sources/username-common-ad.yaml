@@ -1,0 +1,12 @@
+name: username-common-ad
+description: "crypt0rr/common-ad-usernames - account di servizio visti in Active Directory"
+homepage: https://github.com/crypt0rr/common-ad-usernames
+enabled: true
+priority: 60
+modes: [username]
+type: git
+url: https://github.com/crypt0rr/common-ad-usernames.git
+branch: main
+sparse: true
+paths:
+  - path: users.txt
