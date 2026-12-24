@@ -16,3 +16,5 @@ paths:
       - "*3CharExtBrute*"
       - "password-file-locations/*"
       - "*.readme"
+      - "tftp.txt"            # file di server TFTP, non web
+      - "*copy_of.txt"        # prefissi da mettere davanti a un nome

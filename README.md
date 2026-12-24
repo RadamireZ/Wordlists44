@@ -141,7 +141,7 @@ modes:                         # config.yaml: il default di un mode
 wl.parameter(sizes={"easy": "1%", "medium": "10%"})    # da Python
 ```
 
-Nei mode grandi anche l'1% è tanto: webdiscovery ha circa 65 milioni di parole, quindi 650.000.
+Nei mode grandi anche l'1% è tanto: webdiscovery ha circa 56 milioni di parole, quindi 560.000.
 
 ## Le tue liste: `custom/`
 
@@ -189,15 +189,19 @@ sulla sorgente intera o su una singola voce di `paths`.
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 stats --mode M`; censimento ragionato
-per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** subdomains, **8** passwords, **20** parameter,
+per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **47** webdiscovery, **16** subdomains, **8** passwords, **21** parameter,
 **28** username (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
+Ogni lista sta in un mode solo, quello per cui è fatta. Se una repo ne ha di vari tipi c'è un YAML per mode
+(`emadshanab-dir-wordlists` per i path, `parameter-emadshanab` per i parametri). Le liste che non servono a
+nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il motivo è nel loro YAML.
+
 <details>
-<summary><b>webdiscovery</b> — 48 sorgenti</summary>
+<summary><b>webdiscovery</b> — 47 sorgenti</summary>
 
 - [api-documentation-wordlist](https://github.com/z5jt/API-documentation-Wordlist) — endpoint di documentazione API (swagger, openapi...)
 - [api-wordlist](https://github.com/chrislockard/api_wordlist) — API seen in wild, common paths, objects, actions
-- [assetnote](https://wordlists.assetnote.io/) — Assetnote automated + manual + technologies (httparchive_*, php, aspx, jsp, html, ...)
+- [assetnote](https://wordlists.assetnote.io/) — Assetnote automated + manual (httparchive_*, php, aspx, jsp, html, ...)
 - [auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — http dirs/api routes realworld
 - [bbfuzzing](https://github.com/reewardius/bbFuzzing.txt) — bbFuzzing, fuzzing, iis, top (molti `.git/config` e `.env` in sottocartelle)
 - [bl4de-dictionaries](https://github.com/bl4de/dictionaries) — admin panels, starter, wordlist
@@ -214,7 +218,6 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** 
 - [fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery, fuzz4bounty, technologies
 - [fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — discovery/predictable-filepaths
 - [fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — directoryDicts (dizionari webapp, molto popolare)
-- [graphql-wordlist](https://github.com/Escape-Technologies/graphql-wordlist) — campi/tipi GraphQL (overall 10k)
 - [hacking-apis](https://github.com/hAPI-hacker/Hacking-APIs) — api_superlist, fintech, healthcare, versions, api docs
 - [hacktivistro](https://github.com/HacktivistRO/Bug-Bounty-Wordlists) — api endpoints + common-crawling paths
 - [hfuzz](https://github.com/thehlopster/hfuzz) — lista da risultati reali di fuzzing + fonti affidabili
@@ -235,10 +238,10 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** 
 - [samlists](https://github.com/the-xentropy/samlists) — sam-gh-directories / sam-gh-files
 - [seclists](https://github.com/danielmiessler/SecLists) — Discovery/Web-Content (raft, DirBuster, common, big, quickhits, CMS, api, ...)
 - [subdirectories-discover](https://github.com/aels/subdirectories-discover) — dsplusleakypaths, dsstorewordlist
-- [trickest](https://github.com/trickest/wordlists) — inventory levels + robots disallowed
+- [trickest](https://github.com/trickest/wordlists) — robots (path più frequenti nei robots.txt)
 - [ultimate-discovery](https://github.com/ViktorMares/ultimate_discovery) — ViktorMares/ultimate_discovery
 - [web-fuzz-wordlists](https://github.com/kaimi-io/web-fuzz-wordlists) — file manager e pannelli web (adminer, phpmyadmin, ...)
-- [web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — Dir (Wooyun, Yujian, Burpsuite) + File_Path
+- [web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — Dir (Wooyun, Yujian, Burpsuite)
 - [webapp-wordlists](https://github.com/p0dalirius/webapp-wordlists) — file per ogni versione di webapp comuni
 - [wfuzz](https://github.com/xmendez/wfuzz) — wordlist/general + wordlist/vulns
 - [xajkep](https://github.com/xajkep/wordlists) — discovery (php/asp/jsp/backup files, robots, urlteam dirs)
@@ -280,7 +283,7 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** 
 </details>
 
 <details>
-<summary><b>parameter</b> — 20 sorgenti</summary>
+<summary><b>parameter</b> — 21 sorgenti</summary>
 
 - [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
 - [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
@@ -288,9 +291,10 @@ per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **48** webdiscovery, **16** 
 - [parameter-bl4de](https://github.com/bl4de/dictionaries) — urlparams.txt
 - [parameter-bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — params.txt
 - `parameter-custom` — liste personali (cartella custom/parameter/)
+- [parameter-emadshanab](https://github.com/emadshanab/DIR-WORDLISTS) — params, parameters_h1
 - [parameter-fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery/parameter, parameters-names
 - [parameter-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — CommonDebugParamNames (parametri di debug)
-- [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, burp, vars) + top parametri RCE
+- [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, vars) + top parametri RCE
 - [parameter-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — HTTP/parameter.txt
 - [parameter-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Fuzzing/params, params_open_redirect
 - [parameter-nuclei](https://github.com/projectdiscovery/nuclei-templates) — helpers/wordlists/params.txt

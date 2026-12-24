@@ -12,4 +12,5 @@ paths:
   - path: ""
     recursive: false
     include: ["trontastic_*.txt"]
+    exclude: ["trontastic_initials_*.txt"]  # una lettera per riga
   - path: surveys/service_account_survey_combined.txt

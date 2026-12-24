@@ -2,7 +2,7 @@
 #   custom/webdiscovery/easy/    -> queste parole finiscono SEMPRE in easy (se erano più in basso salgono)
 #   custom/webdiscovery/medium/  -> sempre al massimo in medium
 #   custom/webdiscovery/hard/    -> sempre al massimo in hard
-# Gli altri mode hanno le loro: custom/subdomains/, custom/passwords/, custom/parameter/.
+# Gli altri mode hanno le loro: custom/subdomains/, custom/passwords/, custom/parameter/, custom/username/.
 # Per "pinnare" una lista di un'altra repo usa `pin:` nel suo YAML (sorgente intera o singolo path).
 name: custom
 description: liste personali (cartella custom/webdiscovery/)

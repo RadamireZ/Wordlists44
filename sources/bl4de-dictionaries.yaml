@@ -11,4 +11,4 @@ paths:
   - path: ""
     recursive: false
     include: ["adminpanel_dirs.txt", "adminpanel_files.txt", "starter.txt", "lowercase.txt",
-              "wordlist.txt", "fuzz_url.txt"]
+              "wordlist.txt"]

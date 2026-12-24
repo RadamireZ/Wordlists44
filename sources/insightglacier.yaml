@@ -9,9 +9,17 @@ url: https://github.com/insightglacier/Dictionary-Of-Pentesting.git
 sparse: true
 paths:
   - path: Files
-    exclude: ["webservices/ext.txt", "file_linux_info.txt", "1000ext.dict"]
+    exclude:
+      - "webservices/ext.txt"
+      - "file_linux_info.txt"
+      - "1000ext.dict"
+      - "bruteforce-lists/ec2.txt"   # file locali delle macchine EC2
+      - "Backstage/指纹.txt"          # impronte dei CMS: "path|cms" e "path cms md5"
+      - "*/cms(big).txt"
+      - "*/Set.ini"                  # impostazioni di un programma
   - path: BugBounty/Bug-Bounty-Wordlists
     exclude: ["*dorks*", "allgoogle.txt", "google.txt", "android_all_permissions.txt",
               "antivirus_names.txt", "css_all_properties.txt", "jwt-secrets.txt", "keys.txt",
-              "sqli_blind_time-based.txt", "user_field_names.txt", "open-redirects.txt"]
+              "sqli_blind_time-based.txt", "user_field_names.txt", "open-redirects.txt",
+              "windows-lfi.txt", "ec2.txt"]
   - path: CMS/Wordpress-BruteForce-List

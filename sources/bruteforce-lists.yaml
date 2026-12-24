@@ -10,4 +10,6 @@ sparse: false
 paths:
   - path: ""
     recursive: false
-    exclude: ["params.txt", "windows-lfi.txt", "needstobefixed.txt"]
+    exclude: ["params.txt", "windows-lfi.txt", "needstobefixed.txt",
+              "pods.txt",                      # nomi di pod Kubernetes
+              "bitnami.txt", "ec2.txt"]        # file locali delle macchine

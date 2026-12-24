@@ -11,5 +11,5 @@ sparse: false
 paths:
   - path: ""
     recursive: false
-    include: ["Mendix - Wordlist.txt", "Mendix - ObjectType.txt", "content_discovery_all.txt",
+    include: ["Mendix - Wordlist.txt", "content_discovery_all.txt",
               "files_leaked.txt", "all-files-leaked.txt", "jenkins.txt", "cve-paths.txt"]

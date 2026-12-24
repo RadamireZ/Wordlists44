@@ -12,4 +12,4 @@ paths:
     exclude: ["extensions_common.txt", "http_methods.txt", "mutations_common.txt", "test.txt",
               "catala.txt", "euskera.txt", "spanish.txt"]
   - path: wordlist/vulns
-    exclude: ["dirTraversal*"]
+    exclude: ["dirTraversal*", "sql_inj.txt"]

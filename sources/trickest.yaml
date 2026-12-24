@@ -1,8 +1,8 @@
 # Trickest — liste "real world" aggiornate regolarmente:
-# inventory/levels = segmenti di path osservati su infrastrutture reali (livello 1, 2, 3, 4+)
 # robots = path più frequenti nei robots.txt. (technologies/ è già copiata in SecLists/CMS)
+# inventory/ è fatta di sottodomini: la usa subdomains-trickest
 name: trickest
-description: trickest/wordlists - inventory levels + robots disallowed
+description: trickest/wordlists - robots (path più frequenti nei robots.txt)
 homepage: https://github.com/trickest/wordlists
 enabled: true
 priority: 30
@@ -11,5 +11,4 @@ url: https://github.com/trickest/wordlists.git
 branch: main
 sparse: true
 paths:
-  - path: inventory/levels
   - path: robots

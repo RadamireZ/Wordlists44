@@ -12,5 +12,6 @@ paths:
   - path: wordlists/usernames
     exclude: ["common_admin_base64.txt"]    # pezzi in base64, non nomi utente
   - path: wordlists/names
+    exclude: ["top_family_names_chinese.txt", "top_surnames_character_chinese.txt"]   # un ideogramma per riga
     count: folder                           # nomi di persona paese per paese: insieme un voto solo
   - path: wordlists/htb/users.txt

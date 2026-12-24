@@ -13,6 +13,7 @@ paths:
   - path: Brute/Username
   - path: Brute/Application
     include: ["*/Username.txt"]
+    exclude: ["Redis/*", "Vnc/*"]         # contengono solo la parola "vuoto" in cinese
   - path: Brute/Full_Name
     include: ["Fullname_Pinyin*.txt"]
     count: folder                         # stessi nomi in 4 formati: insieme un voto solo

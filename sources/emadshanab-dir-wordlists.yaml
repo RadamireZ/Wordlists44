@@ -8,3 +8,10 @@ type: git
 url: https://github.com/emadshanab/DIR-WORDLISTS.git
 branch: main
 sparse: false
+paths:
+  - path: ""
+    exclude:
+      - "params.txt"                      # nomi di parametri: li usa parameter-emadshanab
+      - "parameters_h1.txt"
+      - "api_paths.txt"                   # per il 78% la lista di parametri di Arjun
+      - "ruby-on-rails-overdose.txt"      # nomi e versioni di gemme Ruby

@@ -1,0 +1,14 @@
+name: parameter-emadshanab
+description: "emadshanab/DIR-WORDLISTS - params, parameters_h1"
+homepage: https://github.com/emadshanab/DIR-WORDLISTS
+enabled: true
+priority: 95
+modes: [parameter]
+type: git
+url: https://github.com/emadshanab/DIR-WORDLISTS.git
+branch: main
+sparse: true
+format: params
+paths:
+  - path: params.txt
+  - path: parameters_h1.txt

@@ -22,3 +22,4 @@ paths:
       - "subdomains*"
       - "resolvers*"
       - "permutations_list.txt"
+      - "graphql/graphql-operations.txt"   # nomi di operazioni GraphQL, non path

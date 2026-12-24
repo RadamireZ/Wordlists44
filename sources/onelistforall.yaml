@@ -1,6 +1,7 @@
 # six2dez/OneListForAll - meta-lista di content discovery.
 # Prendo solo dict/*_short.txt (versioni curate); escludo Payloads/ (sqli/xss/... non sono path)
 # e i *_long.txt (fino a 49 MB, troppo ridondanti con le liste che abbiamo gia').
+# dict/ divide le parole per argomento, non per uso: restano solo gli argomenti fatti di path e file.
 name: onelistforall
 description: six2dez/OneListForAll - dict/*_short (content discovery curato)
 homepage: https://github.com/six2dez/OneListForAll
@@ -16,4 +17,86 @@ paths:
   - path: dict
     recursive: true
     include: ["*_short.txt"]
-    exclude: ["parameters_short.txt"]     # nomi di parametri, non path
+    exclude:
+      # di altri mode: parametri, nomi utente, sottodomini/DNS, password
+      - "parameters_short.txt"
+      - "usernames_short.txt"
+      - "names_short.txt"
+      - "default_credentials_short.txt"
+      - "subdomains_short.txt"
+      - "dns_short.txt"
+      - "root_short.txt"
+      - "gtld_short.txt"
+      - "azure_short.txt"
+      - "permutations_short.txt"
+      - "jwt_short.txt"
+      - "api_short.txt"                   # per il 62% password
+      - "directories_short.txt"           # per il 53% password
+      # dizionari di lingua
+      - "lang_*_short.txt"
+      - "dangerzone_short.txt"
+      # payload e comandi
+      - "sql_short.txt"
+      - "sqli_short.txt"
+      - "nosql_short.txt"
+      - "ldap_short.txt"
+      - "ldap_attributes_short.txt"
+      - "xpath_short.txt"
+      - "xss_short.txt"
+      - "xxe_short.txt"
+      - "ssti_short.txt"
+      - "ssi_esi_short.txt"
+      - "ssrf_short.txt"
+      - "rfi_short.txt"
+      - "lfi_short.txt"
+      - "traversal_short.txt"
+      - "command_injection_short.txt"
+      - "crlf_short.txt"
+      - "cors_short.txt"
+      - "open_redirect_short.txt"
+      - "log4j_short.txt"
+      - "malicious_short.txt"
+      - "commands_*_short.txt"
+      - "upload_variants_short.txt"
+      - "fuzz_mutations_short.txt"
+      - "alphanum_case_short.txt"
+      - "uri_fuzzing_short.txt"
+      # file locali del sistema, non del sito
+      - "linux_short.txt"
+      - "windows_short.txt"
+      - "mac_short.txt"
+      - "common_unix_httpd_logs_short.txt"
+      - "ec2_short.txt"
+      - "tftp_short.txt"
+      # nomi di metodi, funzioni, costanti, pacchetti, servizi; messaggi d'errore; documentazione
+      - "android_short.txt"
+      - "aws_short.txt"
+      - "css_short.txt"
+      - "dorks_short.txt"
+      - "error_short.txt"
+      - "flask_short.txt"
+      - "graphql_short.txt"
+      - "help_short.txt"
+      - "http_methods_short.txt"
+      - "index_short.txt"
+      - "iso_short.txt"
+      - "java_short.txt"
+      - "json_short.txt"
+      - "nodejs_short.txt"
+      - "oauth_short.txt"
+      - "properties_short.txt"
+      - "python_short.txt"
+      - "readme_short.txt"
+      - "ruby_short.txt"
+      - "schemes_short.txt"
+      - "sid_short.txt"
+      - "siteminder_short.txt"
+      - "snmp_short.txt"
+      - "source_short.txt"
+      - "test_short.txt"
+      - "txt_short.txt"
+      - "websocket_short.txt"
+      - "zip_short.txt"
+      # una riga sola, segnaposto di nuclei
+      - "jsf_short.txt"
+      - "zend_short.txt"

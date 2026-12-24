@@ -23,11 +23,17 @@ paths:
       - "oauth-oidc-scopes.txt"
       - "web-extensions*.txt"
       - "web-all-content-types.txt"
+      - "web-mutations.txt"
+      - "api/salesforce-aura-objects.txt"
+      - "api/ispsystem_billmanager_api.txt"
+      - "JavaScript-Miners.txt"
       - "raft-*-extensions*.txt"
       - "File-Extensions-Universal-SVNDigger-Project/Licence"
       - "Domino-Hunter/LICENCE"
       - "Domino-Hunter/dh.pl"
       # dizionario olandese (milioni di parole comuni, non specifico per il web): togli per includerlo
       - "dutch/*"
-      # percorsi di file di sistema Linux (per LFI), non path web
+      # percorsi di file di sistema (per LFI), non path web
       - "LinuxFileList.txt"
+      - "default-web-root-directory-*.txt"
+      - "tftp.fuzz.txt"

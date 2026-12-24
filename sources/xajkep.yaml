@@ -9,4 +9,4 @@ branch: master
 sparse: true
 paths:
   - path: discovery
-    exclude: ["parameters_*", "user_field_names.txt"]
+    exclude: ["parameters_*", "user_field_names.txt", "functions_mix.txt"]   # functions_mix: funzioni PHP
