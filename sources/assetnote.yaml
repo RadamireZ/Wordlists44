@@ -16,10 +16,13 @@ include: ["*.txt"]
 exclude:
   - "*subdomains*"             # DNS, non path
   - "best-dns-wordlist.txt"
-  - "wordlist_no_underscores.txt"   # sottodomini: quasi uguale a 2m-subdomains.txt
   - "*parameters*"             # nomi di parametri
   - "*-extensions*"
   - "raft-*"                   # copie delle raft di SecLists
   - "httparchive_js_*"         # 3.3M percorsi di file .js: togli per includerli
   - "phpmillion.txt"           # 1M nomi .php da GitHub (php.txt è già incluso)
 weight: 1
+paths:
+  - path: wordlist_no_underscores.txt   # per il 97% uguale a wordlist_with_underscores: entrano le parole, non un secondo voto
+    weight: 0
+  - path: ""

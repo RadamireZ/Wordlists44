@@ -8,14 +8,19 @@ type: git
 url: https://github.com/insightglacier/Dictionary-Of-Pentesting.git
 sparse: true
 paths:
+  # impronte dei CMS ("path|cms" e "path cms md5"): solo il path
+  - path: Files
+    include: ["Backstage/指纹.txt"]
+    match: '^([^|]+)\|'
+  - path: Files
+    include: ["*/cms(big).txt"]
+    format: first-column
   - path: Files
     exclude:
       - "webservices/ext.txt"
       - "file_linux_info.txt"
       - "1000ext.dict"
       - "bruteforce-lists/ec2.txt"   # file locali delle macchine EC2
-      - "Backstage/指纹.txt"          # impronte dei CMS: "path|cms" e "path cms md5"
-      - "*/cms(big).txt"
       - "*/Set.ini"                  # impostazioni di un programma
   - path: BugBounty/Bug-Bounty-Wordlists
     exclude: ["*dorks*", "allgoogle.txt", "google.txt", "android_all_permissions.txt",

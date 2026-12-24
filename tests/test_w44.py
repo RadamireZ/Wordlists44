@@ -376,6 +376,11 @@ class TestFormats(Base):
         write(self.home / "lists/c/top.txt", "# Generated 2021\nn,label\n9,ct-www\n5,ct-mail\n1,\"two\nlines\"\n")
         write(self.home / "sources/c.yaml", "name: c\ntype: local\nroot: lists/c\nformat: csv\n"
               "column: 2\nskip_header: true\n")
+        write(self.home / "lists/m/pairs.txt", "root:toor\nsa:a:b \nbob:\nno pair\n")
+        write(self.home / "lists/m/mixed.txt", "letmein99\nold/dir\nBackup.ZIP \n")
+        write(self.home / "sources/m.yaml", "name: m\ntype: local\nroot: lists/m\npaths:\n"
+              "  - path: pairs.txt\n    match: '^[^:]*:(.*)'\n"
+              "  - path: mixed.txt\n    match: '(?i)/|\\.(?:zip|php)$'\n")
         self.wl = Wordlist44(self.home)
 
     def corpus(self):
@@ -402,6 +407,13 @@ class TestFormats(Base):
         c = self.corpus()
         self.assertEqual((c.get("ct-www"), c.get("ct-mail")), (1, 1))
         self.assertNotIn("label", c)
+
+    def test_match(self):
+        """With a (group) only that part of the line is read; without, the regex is just a filter."""
+        c = self.corpus()
+        for w in ("toor", "a:b", "old/dir", "Backup.ZIP"):
+            self.assertIn(w, c)
+        self.assertFalse({"root", "root:toor", "bob", "bob:", "no pair", "letmein99"} & set(c))
 
     def test_stems(self):
         c = self.corpus()
@@ -566,8 +578,9 @@ class TestCLI(ModesHome):
             self.assertEqual(w44(self.home, *args), (1, ""))
         self.assertEqual(w44(self.home / "nope", "stats")[0], 1)
         self.assertEqual(w44(self.home, "webdiscovery", "-o", "/proc/nope")[0], 1)   # no traceback
-        write(self.home / "sources/bad.yaml", "type: local\nroot: x\nencoding: utf-9\n")
-        self.assertEqual(w44(self.home, "stats")[0], 1)
+        for bad in ("encoding: utf-9", "match: '('"):
+            write(self.home / "sources/bad.yaml", f"type: local\nroot: x\n{bad}\n")
+            self.assertEqual(w44(self.home, "stats")[0], 1)
         (self.home / "sources/bad.yaml").unlink()
         for bad in ("tiers: {easy: 5000}\n", "- tiers\n"):
             write(self.home / "config.yaml", bad)

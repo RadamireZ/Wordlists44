@@ -1,5 +1,5 @@
 name: username-kkrypt0nn
-description: "kkrypt0nn/wordlists - wordlists/usernames, wordlists/names, utenti delle macchine HTB"
+description: "kkrypt0nn/wordlists - wordlists/usernames, wordlists/names, utenti delle macchine HTB e dei server Apache"
 homepage: https://github.com/kkrypt0nn/wordlists
 enabled: true
 priority: 30
@@ -15,3 +15,5 @@ paths:
     exclude: ["top_family_names_chinese.txt", "top_surnames_character_chinese.txt"]   # un ideogramma per riga
     count: folder                           # nomi di persona paese per paese: insieme un voto solo
   - path: wordlists/htb/users.txt
+  - path: wordlists/discovery/apache_user_enum_1.0.txt    # utenti con una pagina ~utente sui server Apache
+  - path: wordlists/discovery/apache_user_enum_2.0.txt

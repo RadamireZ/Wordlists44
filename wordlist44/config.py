@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -193,6 +194,7 @@ PATH_DEFAULTS = {
     "prefix": "",          # added in front of every entry (e.g. "~" for Apache user dirs)
     "variables": None,     # nikto: db_variables file with the @MACRO definitions
     "space_to": None,      # replace spaces inside an entry (e.g. "-": "abano terme" -> abano-terme)
+    "match": None,         # regex: keep only the lines that match, and only the (group) if there is one
     "count": "file",       # how votes are counted: file (each file +1), folder (each first-level
                            # folder +1, e.g. one webapp with hundreds of version lists), source (+1)
 }
@@ -214,13 +216,17 @@ class PathSpec:
     prefix: str = ""
     variables: str | None = None
     space_to: str | None = None
+    match: str | None = None
     count: str = "file"
 
     def read_options(self) -> dict:
         """Options the file reader needs (picklable, also part of the index fingerprint)."""
-        return {"format": self.format, "column": self.column, "skip_header": self.skip_header,
+        opts = {"format": self.format, "column": self.column, "skip_header": self.skip_header,
                 "encoding": self.encoding, "prefix": self.prefix, "variables": self.variables,
                 "space_to": self.space_to}
+        if self.match:  # only if used: indexes made before this option stay valid
+            opts["match"] = self.match
+        return opts
 
 
 @dataclass
@@ -318,6 +324,7 @@ def parse_source(raw: dict, file: Path) -> Source:
         if opt["count"] not in COUNT_MODES:
             raise W44Error(f"{file}: count '{opt['count']}' non valido (usa: {', '.join(COUNT_MODES)})")
         "".encode(opt["encoding"] or "utf-8")  # LookupError if Python doesn't know it
+        re.compile(opt["match"] or "")  # re.error if it is not a regex
         src.paths.append(PathSpec(
             path=str(p.get("path", "") or "").strip("/"),
             recursive=bool(opt["recursive"]),
@@ -332,6 +339,7 @@ def parse_source(raw: dict, file: Path) -> Source:
             prefix=str(opt["prefix"] or ""),
             variables=opt["variables"],
             space_to=opt["space_to"],
+            match=opt["match"],
             count=opt["count"],
         ))
     return src
@@ -349,7 +357,7 @@ def load_sources(home: Path, cfg: dict) -> list[Source]:
             continue
         try:
             src = parse_source(raw, f)
-        except (LookupError, TypeError, ValueError) as e:  # e.g. priority: abc, encoding: utf-9
+        except (LookupError, TypeError, ValueError, re.error) as e:  # e.g. priority: abc, encoding: utf-9
             raise W44Error(f"{f}: {e}") from e
         if src.name in names:
             raise W44Error(f"nome sorgente duplicato '{src.name}' in {f} e {names[src.name]}")

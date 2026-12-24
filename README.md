@@ -168,7 +168,8 @@ printf 'gestionale\nportale-clienti\n' > custom/webdiscovery/easy/mie.txt
 w44 webdiscovery               # le due parole ora sono in easy.txt, e solo lì
 ```
 
-**Nessuna ripetizione tra i 4 file**: anche le tue parole stanno in un solo file.
+**Nessuna ripetizione**: una parola che sta sia nelle tue liste sia nelle repo esce una volta sola, in uno
+solo dei 4 file.
 
 - Se per frequenza era più in basso, la parola sale: `gestionale` passa da medium a easy e in medium
   non c'è più.
@@ -189,12 +190,14 @@ sulla sorgente intera o su una singola voce di `paths`.
 ## Sorgenti incluse
 
 Una sorgente = un file in `sources/`. Stato dal vivo con `w44 stats --mode M`; censimento ragionato
-per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **47** webdiscovery, **16** subdomains, **8** passwords, **21** parameter,
-**28** username (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
+per mode in [docs/REPOS.md](docs/REPOS.md). Attive: **47** webdiscovery, **16** subdomains, **8** passwords, **22** parameter,
+**29** username (3 disattivate: `language-dirbusting`, `metasploit-wmap`, `seclists-dutch`).
 
-Ogni lista sta in un mode solo, quello per cui è fatta. Se una repo ne ha di vari tipi c'è un YAML per mode
-(`emadshanab-dir-wordlists` per i path, `parameter-emadshanab` per i parametri). Le liste che non servono a
-nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il motivo è nel loro YAML.
+Ogni lista sta nel mode della sua categoria; una parola invece può stare in più mode (`admin` è un path, un
+utente e una password). Se una repo ha liste di vari tipi c'è un YAML per mode (`emadshanab-dir-wordlists` per
+i path, `parameter-emadshanab` per i parametri), e dalle liste miste si legge solo la parte giusta: di
+`utente:password` l'utente va in username e la password in passwords. Le liste che non servono a nessun mode
+(payload, file di sistema, dizionari di lingua...) restano fuori: il motivo è nel loro YAML.
 
 <details>
 <summary><b>webdiscovery</b> — 47 sorgenti</summary>
@@ -283,7 +286,7 @@ nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il
 </details>
 
 <details>
-<summary><b>parameter</b> — 21 sorgenti</summary>
+<summary><b>parameter</b> — 22 sorgenti</summary>
 
 - [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
 - [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
@@ -292,6 +295,7 @@ nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il
 - [parameter-bruteforce-lists](https://github.com/random-robbie/bruteforce-lists) — params.txt
 - `parameter-custom` — liste personali (cartella custom/parameter/)
 - [parameter-emadshanab](https://github.com/emadshanab/DIR-WORDLISTS) — params, parameters_h1
+- [parameter-ffw-content-discovery](https://github.com/koaj/ffw-content-discovery) — parameters.txt
 - [parameter-fuzz4bounty](https://github.com/0xPugal/fuzz4bounty) — discovery/parameter, parameters-names
 - [parameter-fuzzdb](https://github.com/fuzzdb-project/fuzzdb) — CommonDebugParamNames (parametri di debug)
 - [parameter-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — paramDict (AllParam, parameter, vars) + top parametri RCE
@@ -305,11 +309,11 @@ nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il
 - [parameter-seclists](https://github.com/danielmiessler/SecLists) — burp-parameter-names, url-params (top 55 app)
 - [parameter-top25](https://github.com/lutfumertceylan/top25-parameter) — top 25 parametri per SQLi, LFI, RCE, SSRF, XSS, open redirect
 - [parameter-web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — parametri per vulnerabilità (upload, jsonp, redirect, sqli) + Top100
-- [parameter-xajkep](https://github.com/xajkep/wordlists) — discovery/parameters_mix, parameters_actions
+- [parameter-xajkep](https://github.com/xajkep/wordlists) — discovery/parameters_mix, parameters_actions, user_field_names
 </details>
 
 <details>
-<summary><b>username</b> — 28 sorgenti</summary>
+<summary><b>username</b> — 29 sorgenti</summary>
 
 - [username-anarchy](https://github.com/urbanadventurer/username-anarchy) — nomi utente dei forum e nomi di Facebook, in ordine di frequenza
 - [username-auto-wordlists](https://github.com/carlospolop/Auto_Wordlists) — usernames_default.txt
@@ -326,14 +330,15 @@ nessun mode (payload, file di sistema, dizionari di lingua...) restano fuori: il
 - [username-hydra](https://github.com/vanhauser-thc/thc-hydra) — dpl4hydra_full.csv (11 mila credenziali di default di apparati)
 - [username-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — Username: più usati, nomi cinesi, MQTT
 - [username-jeanphorn](https://github.com/jeanphorn/wordlist) — usernames/admin.txt (varianti di admin)
-- [username-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/usernames, wordlists/names, utenti delle macchine HTB
+- [username-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/usernames, wordlists/names, utenti delle macchine HTB e dei server Apache
 - [username-metasploit](https://github.com/rapid7/metasploit-framework) — data/wordlists: utenti di default di servizi, Unix, telecamere, IPMI...
 - [username-nmap](https://github.com/nmap/nmap) — nselib/data/usernames.lst (lista usata dagli script *-brute)
 - [username-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Others/default_users.txt
+- [username-onelistforall](https://github.com/six2dez/OneListForAll) — dict/usernames_short (7 milioni di nomi utente)
 - [username-nuclei](https://github.com/projectdiscovery/nuclei-templates) — helpers/wordlists: utenti comuni, SSH, WordPress, MySQL
 - [username-nyxgeek](https://github.com/nyxgeek/username-lists) — nome.cognome top 5000, nomi e cognomi più comuni
 - [username-probable](https://github.com/berzerk0/Probable-Wordlists) — Username_Default_ProbWL.txt (utenti tecnici e di default)
-- [username-seclists](https://github.com/danielmiessler/SecLists) — Usernames (xato, honeypot, nomi, default) + utenti di default di router e Oracle
+- [username-seclists](https://github.com/danielmiessler/SecLists) — Usernames (xato, honeypot, nomi, default) + utenti di default di router, Oracle e servizi
 - [username-statistically-likely](https://github.com/insidetrust/statistically-likely-usernames) — john.smith, jsmith, johns... in ordine di probabilità, account di servizio e di test
 - [username-strupo](https://github.com/strupo/usernames) — formati aziendali (first.last, flast, lastf...) e nomi generici
 - [username-trontastic](https://github.com/nyxgeek/trontastic_usernames) — nomi e account di servizio trovati davvero su Azure, in ordine di frequenza
@@ -379,6 +384,7 @@ paths:
     pin: null                     # pin solo per questa voce
     weight: null                  # peso solo per questa voce
     format: lines                 # lines | first-column | csv | nikto | openapi | params
+    match: null                   # regex: legge solo le righe giuste, o solo una parte
     # prefix: "~"  column: 1  encoding: latin-1  space_to: "-"  variables: db_variables  (opzioni di lettura)
 ```
 
@@ -387,6 +393,10 @@ di liste per versione); `count: source` una volta per l'intera sorgente. `format
 banali: `first-column`/`csv` (liste `parola conteggio`), `nikto` (il db dei check, con le macro
 `@CGIDIRS` espanse), `openapi` (Swagger/kiterunner → parte statica delle route),
 `params` (solo il nome del parametro: `?id={payload}` → `id`, `debug=1` → `debug`).
+
+`match` è una regex: le righe che non corrispondono si saltano e, se c'è un gruppo `( )`, si legge solo
+quello. `match: '^[^:]*:(.*)'` prende la password da `utente:password`; `match: '/|\.(?:php|zip)$'` tiene solo
+path e file (con `(?: )`, che non è un gruppo da leggere).
 
 Altri tipi di sorgente:
 

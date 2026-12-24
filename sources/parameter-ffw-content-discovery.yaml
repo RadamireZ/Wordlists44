@@ -1,0 +1,16 @@
+# Metà della lista sono tutte le sigle di tre lettere (aaa...zzz), prese da Arjun che vota già: con peso 0
+# i parametri nuovi entrano senza spingere in alto le sigle.
+name: parameter-ffw-content-discovery
+description: "koaj/ffw-content-discovery - parameters.txt"
+homepage: https://github.com/koaj/ffw-content-discovery
+enabled: true
+priority: 80
+weight: 0
+modes: [parameter]
+type: git
+url: https://github.com/koaj/ffw-content-discovery.git
+branch: master
+sparse: true
+format: params
+paths:
+  - path: parameters.txt

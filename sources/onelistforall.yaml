@@ -14,6 +14,10 @@ branch: main
 sparse: true
 sparse_paths: ["/dict/*_short.txt"]
 paths:
+  # liste miste, path e file in mezzo a password, nomi e domini: solo le righe con uno slash o un'estensione
+  - path: dict
+    include: ["api_short.txt", "directories_short.txt", "names_short.txt"]
+    match: '(?i)/|\.(?:php|aspx?|jsp|do|cgi|html?|js|css|json|xml|txt|log|sql|conf|cfg|ini|properties|sh|bak|old|new|zip|rar|tar|tgz|gz|bz2|xz|pdf)$'
   - path: dict
     recursive: true
     include: ["*_short.txt"]
@@ -21,7 +25,6 @@ paths:
       # di altri mode: parametri, nomi utente, sottodomini/DNS, password
       - "parameters_short.txt"
       - "usernames_short.txt"
-      - "names_short.txt"
       - "default_credentials_short.txt"
       - "subdomains_short.txt"
       - "dns_short.txt"
@@ -30,8 +33,6 @@ paths:
       - "azure_short.txt"
       - "permutations_short.txt"
       - "jwt_short.txt"
-      - "api_short.txt"                   # per il 62% password
-      - "directories_short.txt"           # per il 53% password
       # dizionari di lingua
       - "lang_*_short.txt"
       - "dangerzone_short.txt"

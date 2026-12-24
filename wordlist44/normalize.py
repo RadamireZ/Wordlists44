@@ -231,12 +231,18 @@ class Normalizer:
         opts = opts or {}
         prefix = opts.get("prefix") or ""
         space_to = opts.get("space_to")
+        match = re.compile(opts["match"]) if opts.get("match") else None
         seen: dict[str, int] = {}
         n = 0
         norm = self.norm
         try:
             for raw in iter_raw(Path(path), opts):
                 n += 1
+                if match:                               # user:password -> password; or just a filter
+                    m = match.search(raw.strip())
+                    if not m:
+                        continue
+                    raw = (m[1] or "") if match.groups else raw
                 if space_to is not None:
                     raw = " ".join(raw.split()).replace(" ", space_to)
                 w = norm(raw)

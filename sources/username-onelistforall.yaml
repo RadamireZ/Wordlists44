@@ -1,0 +1,15 @@
+# usernames_short.txt raccoglie liste che abbiamo già (il 99,5% dei nomi, soprattutto xato di SecLists):
+# le sue parole entrano tutte, ma con peso 0 non fa votare due volte le stesse liste.
+name: username-onelistforall
+description: "six2dez/OneListForAll - dict/usernames_short (7 milioni di nomi utente)"
+homepage: https://github.com/six2dez/OneListForAll
+enabled: true
+priority: 90
+weight: 0
+modes: [username]
+type: git
+url: https://github.com/six2dez/OneListForAll.git
+branch: main
+sparse: true
+paths:
+  - path: dict/usernames_short.txt

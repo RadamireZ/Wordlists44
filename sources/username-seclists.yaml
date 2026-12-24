@@ -1,5 +1,5 @@
 name: username-seclists
-description: "danielmiessler/SecLists - Usernames (xato, honeypot, nomi, default) + utenti di default di router e Oracle"
+description: "danielmiessler/SecLists - Usernames (xato, honeypot, nomi, default) + utenti di default di router, Oracle e servizi"
 homepage: https://github.com/danielmiessler/SecLists
 enabled: true
 priority: 10
@@ -10,7 +10,12 @@ branch: master
 sparse: true
 sparse_paths: ["/Usernames",
                "/Passwords/Default-Credentials/Routers/*_default-users.txt",
-               "/Passwords/Default-Credentials/Oracle EBS userlist.txt"]
+               "/Passwords/Default-Credentials/Oracle EBS userlist.txt",
+               "/Passwords/Default-Credentials/*-betterdefaultpasslist.txt",
+               "/Passwords/Default-Credentials/avaya_defaultpasslist.txt",
+               "/Passwords/Default-Credentials/cryptominers.txt",
+               "/Passwords/Default-Credentials/telnet-phenoelit.txt",
+               "/Passwords/Honeypot-Captures/python-heralding-sep2019.txt"]
 paths:
   - path: Usernames/Names
     count: folder                         # nomi di persona paese per paese: insieme un voto solo
@@ -21,3 +26,13 @@ paths:
     include: ["*_default-users.txt"]
     count: folder                         # 232 liste minuscole, una per marca: insieme un voto solo
   - path: Passwords/Default-Credentials/Oracle EBS userlist.txt
+  # coppie utente:password: qui solo l'utente, la password la legge passwords-seclists
+  - path: Passwords/Default-Credentials
+    recursive: false
+    include: ["*-betterdefaultpasslist.txt", "avaya_defaultpasslist.txt", "cryptominers.txt",
+              "telnet-phenoelit.txt"]
+    exclude: ["vnc-*"]                    # sole password
+    match: '^([^:]+):'
+    count: folder                         # liste piccole, una per servizio: insieme un voto solo
+  - path: Passwords/Honeypot-Captures/python-heralding-sep2019.txt    # "utente,password"
+    match: '^([^,]+),'
