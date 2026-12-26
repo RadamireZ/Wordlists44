@@ -12,3 +12,8 @@ paths:
   - path: usernames-first.last_top5000.txt
   - path: first-names_top100_lower.txt
   - path: last-names_top50_lower.txt
+  # iniziale+cognome @ gmail/hotmail/live/yahoo: solo la parte prima della @.
+  # Le liste in usernames-top100/ sono le stesse, divise per dominio
+  - path: usernames-top100-each-letter_major-emails.txt
+    match: '^([^@]+)@'
+    weight: 0                             # combinazioni generate: entrano le parole, non i voti
