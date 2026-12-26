@@ -10,4 +10,8 @@ sparse: false
 paths:
   - path: API-Documentation-Wordlist
   - path: General-API-Wordlist
-    exclude: ["httparchive_*"]     # vecchia copia di Assetnote (già inclusa aggiornata)
+    exclude: ["httparchive_*"]
+  # versione 2024 della lista di Assetnote: 174 mila route non ci sono più in quella nuova. Parole, non voti
+  - path: General-API-Wordlist
+    include: ["httparchive_*"]
+    weight: 0

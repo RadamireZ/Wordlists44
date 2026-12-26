@@ -8,7 +8,8 @@ type: git
 url: https://github.com/TheKingOfDuck/fuzzDicts.git
 branch: master
 sparse: true
-sparse_paths: ["/userNameDict", "/passwordDict/Middleware/tomcat-user.txt", "/passwordDict/ServiceWeakPass/*/*-user.txt"]
+sparse_paths: ["/userNameDict", "/passwordDict/Middleware/tomcat-user.txt", "/passwordDict/ServiceWeakPass/*/*-user.txt",
+               "/lotDict/acount.txt"]
 paths:
   - path: userNameDict
     include: ["*.txt"]
@@ -16,3 +17,4 @@ paths:
   - path: passwordDict/Middleware/tomcat-user.txt
   - path: passwordDict/ServiceWeakPass
     include: ["*-user.txt"]
+  - path: lotDict/acount.txt                # utenti di default di apparati IoT e firewall

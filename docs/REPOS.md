@@ -1,6 +1,6 @@
 # Repo di wordlist
 
-Censimento fatto il 14/12/2026 (aggiornato il 24/12/2026) con la search API di GitHub e un
+Censimento fatto il 14/12/2026 (aggiornato il 26/12/2026) con la search API di GitHub e un
 controllo dei file di ogni repo. ★ = stelle, "push" = ultimo commit. Ogni repo usata ha il suo
 YAML in `sources/`, con `modes:` che dice a quale dei cinque mode appartiene.
 
@@ -40,7 +40,7 @@ motivo è nel YAML.
 | api-wordlist | [chrislockard/api_wordlist](https://github.com/chrislockard/api_wordlist) | 948 | 2025-06 | api_seen_in_wild, common_paths, objects, actions |
 | robotsdisallowed | [danielmiessler/RobotsDisallowed](https://github.com/danielmiessler/RobotsDisallowed) | 1.5k | 2022-08 | top10…top10000, curated |
 | hacking-apis | [hAPI-hacker/Hacking-APIs](https://github.com/hAPI-hacker/Hacking-APIs) | 440 | 2022-08 | api_superlist, fintech, healthcare, versions, api_docs_path |
-| api-documentation-wordlist | [z5jt/API-documentation-Wordlist](https://github.com/z5jt/API-documentation-Wordlist) | 72 | 2026-11 | endpoint di documentazione API |
+| api-documentation-wordlist | [z5jt/API-documentation-Wordlist](https://github.com/z5jt/API-documentation-Wordlist) | 72 | 2026-11 | endpoint di documentazione API + `httparchive_apiroutes` del 2024 (peso 0: 174k route che Assetnote non ha più) |
 | subdirectories-discover | [aels/subdirectories-discover](https://github.com/aels/subdirectories-discover) | 316 | 2023-09 | dsplusleakypaths, dsstorewordlist |
 | bl4de-dictionaries | [bl4de/dictionaries](https://github.com/bl4de/dictionaries) | 256 | 2026-12 | adminpanel_*, starter, lowercase, wordlist |
 | web-fuzz-wordlists | [kaimi-io/web-fuzz-wordlists](https://github.com/kaimi-io/web-fuzz-wordlists) | 181 | 2026-08 | file manager / pannelli DB |
@@ -65,7 +65,7 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 |---|---|---:|---|
 | fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | `directoryDicts/` (webapp cinesi) |
 | web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | 2.8k | `Dir/` (Wooyun, Yujian, Burpsuite); non `Web/File_Path`, file locali di sistema |
-| webapp-wordlists | [p0dalirius/webapp-wordlists](https://github.com/p0dalirius/webapp-wordlists) | 536 | ~17k liste; `count: folder` = una webapp vota una volta |
+| webapp-wordlists | [p0dalirius/webapp-wordlists](https://github.com/p0dalirius/webapp-wordlists) | 536 | CMS, CMDB, CRM, IT asset management, cacti e phpMyAdmin: ~100k liste; `count: folder` = una webapp vota una volta |
 | insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | 2.1k | `Files/` (delle impronte dei CMS solo il path) + Bug-Bounty-Wordlists + Wordpress-BruteForce |
 | hacktivistro | [HacktivistRO/Bug-Bounty-Wordlists](https://github.com/HacktivistRO/Bug-Bounty-Wordlists) | 108 | `api-endpoint-fuzzing` + `common-crawling` (path) |
 | nu11pointer-fuzzlists | [nu11pointer/fuzzlists](https://github.com/nu11pointer/fuzzlists) | 106 | `Discovery/` |
@@ -105,10 +105,10 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 
 | YAML | Repo | cosa prende |
 |---|---|---|
-| subdomains-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) `Discovery/DNS` | subdomains-top1million, bitquark, deepmagic, shubs, namelist, combined |
+| subdomains-seclists | [danielmiessler/SecLists](https://github.com/danielmiessler/SecLists) `Discovery/DNS` | subdomains-top1million, bitquark, deepmagic, shubs, namelist, combined; `subdomains-spanish` con peso 0 |
 | subdomains-assetnote | [assetnote/wordlists](https://wordlists.assetnote.io/) (CDN) | best-dns-wordlist, 2m-subdomains, httparchive_subdomains |
 | subdomains-trickest | [trickest/wordlists](https://github.com/trickest/wordlists) | `inventory/subdomains.txt` (osservati su programmi reali) |
-| subdomains-n0kovo | [n0kovo/n0kovo_subdomains](https://github.com/n0kovo/n0kovo_subdomains) | sottodomini brevi da scansioni internet-wide (small+medium) |
+| subdomains-n0kovo | [n0kovo/n0kovo_subdomains](https://github.com/n0kovo/n0kovo_subdomains) | sottodomini brevi da scansioni internet-wide (small+medium; huge, 3M, con peso 0) |
 | subdomains-octayus | [OctaYus/Wordlists](https://github.com/OctaYus/Wordlists) | `subdomains.txt` (~103k, lista DNS compatta; il file n0kovo_big nel repo è ignorato perché duplicato) |
 | subdomains-dnspop | [bitquark/dnspop](https://github.com/bitquark/dnspop) | `results/bitquark_20160227_subdomains_popular_{1000,10000,100000,1000000}` (ordinati per popolarità) |
 | subdomains-subbrute | [TheRook/subbrute](https://github.com/TheRook/subbrute) | `names.txt` (~100k, classica lista DNS per brute force) |
@@ -116,13 +116,15 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | subdomains-dnscan | [rbsec/dnscan](https://github.com/rbsec/dnscan) | `subdomains-{100,500,1000,10000}.txt` (liste DNS ordinate per frequenza) |
 | subdomains-commonspeak2 | [assetnote/commonspeak2-wordlists](https://github.com/assetnote/commonspeak2-wordlists) | `subdomains/subdomains.txt` (~485k, estratti da BigQuery/Certificate Transparency) |
 | subdomains-ct | [internetwache/CT_subdomains](https://github.com/internetwache/CT_subdomains) | `top-{100,1000,10000,100000}.txt` (label da Certificate Transparency, ordinate per frequenza; dati 2021), lette con `format: csv` |
-| subdomains-probable | [zzzteph/probable_subdomains](https://github.com/zzzteph/probable_subdomains) | `wordlists/words/words_{1000,10k,100k}.txt` (label da Certificate Transparency, tier annidati per probabilità) |
+| subdomains-probable | [zzzteph/probable_subdomains](https://github.com/zzzteph/probable_subdomains) | `wordlists/words/words_{1000,10k,100k,1m}.txt` (1m con peso 0; label da Certificate Transparency, tier annidati per probabilità) |
 | subdomains-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | `discovery/dns/alexaTop1mAXFRcommonSubdomains.txt` (~50k) + `dnsmapCommonSubdomains.txt` (~1k) |
 | subdomains-knock | [guelfoweb/knock](https://github.com/guelfoweb/knock) | `knockpy/wordlist/wordlist.txt` (~10k, lista DNS dello scanner knockpy) |
 | subdomains-rapiddns | [RapidDNS/ranked-subdomain-wordlists](https://github.com/RapidDNS/ranked-subdomain-wordlists) | `top-{100,1000,10000,100000,1000000}.txt` (per numero di record nei dati DNS di RapidDNS; pubblicata a dicembre 2026) |
 | subdomains-custom | cartella `custom/subdomains/` | le tue liste, pinnate a easy/medium/hard |
 
 > Non aggiunte: **XploitPoy/All-In-One-DNS** (i file sono puntatori Git LFS, non contenuto, e sono copie di SecLists-DNS/Assetnote che abbiamo già); **aboul3la/Sublist3r** (il suo `subbrute/names.txt` è identico a TheRook/subbrute che già prendiamo); **jhaddix all.txt** per sottodomini (solo su gist, in gran parte inclusa in Assetnote best-dns 9M + n0kovo); e **SecLists `dns-Jhaddix.txt`** (~2M righe di combinazioni brute a basso segnale, escluso dal pattern `dns-*`).
+> Scartate per il contenuto: **Web-Fuzzing-Box `*W_Subdomains`** e **fuzzDicts `dic1.txt`** (milioni di sigle di 4 lettere generate) e
+> **HacktivistRO `subdomain-enumeration-wordlist`** (pezzi da 1,4M righe, piene di ID e nomi di macchine).
 
 ### Mode `passwords` (test di robustezza sui tuoi servizi)
 
@@ -135,10 +137,22 @@ quasi-identiche 0) e il punteggio di frequenza evitano i voti gonfiati.
 | passwords-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | `Real-Passwords/Top{1575,12Thousand,304Thousand}-probable-v2.txt` (ordinate per probabilità) |
 | passwords-scipag | [scipag/password-list](https://github.com/scipag/password-list) | ~390 liste per paese, dominio e organizzazione, ordinate per popolarità (solo password usate da almeno 2 account); `count: folder` = una cartella vota una volta |
 | passwords-defaultcreds | [ihebski/DefaultCreds-cheat-sheet](https://github.com/ihebski/DefaultCreds-cheat-sheet) | colonna password del CSV (~1.700 password di default di apparati e software) |
+| passwords-beeswax | [really-gabagool/beeswax](https://github.com/really-gabagool/beeswax) | `honeypot_passwords.txt`: 57k password provate dai bot su honeypot SSH e Telnet (fine 2026), per frequenza |
+| passwords-insightglacier | [insightglacier/Dictionary-Of-Pentesting](https://github.com/insightglacier/Dictionary-Of-Pentesting) | `Password` (deboli, aziendali, cinesi) e `Service` (RDP, SSH, SQL Server, SMB); con peso 0 le coppie `utente:password`, i nomi in pinyin e `cnmobilepassword` (5M) |
+| passwords-web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | `Brute/Password`: SSH (125k), FTP, Telnet, router, Wi-Fi, webshell |
+| passwords-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | `passwordDict/top*` + default di apparati IoT e firewall (`lotDict`) |
+| passwords-jeanphorn | [jeanphorn/wordlist](https://github.com/jeanphorn/wordlist) | `passwords/`: comuni (1,3M), SSH, RDP, database, FTP, IoT, web |
+| passwords-duyet | [duyet/bruteforce-database](https://github.com/duyet/bruteforce-database) | password vere del forum sktorrent (38k) + raccolte da 2,1M, 528k e 61k |
+| passwords-nu11pointer | [nu11pointer/fuzzlists](https://github.com/nu11pointer/fuzzlists) | `Passwords/`: dizionario di sqlmap (1,6M), John, Nmap, SSH, Telnet, SCADA |
+| passwords-nuclei | [projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates) | `helpers/wordlists`: ssh-passwords, mysql-passwords |
+| passwords-statistically-likely | [insidetrust/statistically-likely-usernames](https://github.com/insidetrust/statistically-likely-usernames) | `weak-corporate-passwords`: stagioni, mesi e anni in 5 lingue |
 | passwords-custom | cartella `custom/passwords/` | le tue liste, pinnate a easy/medium/hard |
 
 > Non aggiunta: **rarecoil/hashes.org-list** (password craccate ordinate per occorrenze, 2,8 GB in `.gz`): delle
 > prime 10.000 ne abbiamo già il 99%, e quelle nuove più in basso sono quasi tutte stringhe generate a caso.
+> Scartate per il contenuto: **ignis `mystery-list`** (764k password casuali di 10 caratteri: vere, ma quasi mai riusate), **insightglacier `mssql262w`**
+> (iniziali + date di nascita, generate), **fuzzDicts `RW_Password` e `birth.txt`** (generate), **HacktivistRO `common-passwords`**
+> (24 pezzi da ~2M righe: il 12% nuovo nel primo, ma interi pezzi sono versetti della Bibbia generati).
 
 ### Mode `parameter` (nomi di parametri HTTP, per `?FUZZ=valore`)
 
@@ -151,6 +165,7 @@ Tutte lette con `format: params` (tiene solo il nome: `?id={payload}` → `id`).
 | parameter-arjun | [s0md3v/Arjun](https://github.com/s0md3v/Arjun) | 6.5k | arjun/db small/medium/large (liste dello scanner Arjun) |
 | parameter-param-miner | [PortSwigger/param-miner](https://github.com/PortSwigger/param-miner) | 1.5k | resources: params, assetnote-params, wafparams (estensione Burp) |
 | parameter-samlists | [the-xentropy/samlists](https://github.com/the-xentropy/samlists) | 662 | sam-cc-parameters mixedcase (da Common Crawl, ordinata per frequenza) |
+| parameter-trickest | [trickest/wordlists](https://github.com/trickest/wordlists) | 1.8k | `inventory/parameters.txt` (osservati su programmi reali), senza timestamp e numeri |
 | parameter-auto-wordlists | [carlospolop/Auto_Wordlists](https://github.com/carlospolop/Auto_Wordlists) | 1.4k | http_params_realworld (~350k parametri osservati) |
 | parameter-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | paramDict (AllParam, parameter, vars) + top parametri RCE; non `burp.txt`, che è la lista di file e cartelle di Burp |
 | parameter-parampampam | [Bo0oM/ParamPamPam](https://github.com/Bo0oM/ParamPamPam) | 274 | params, params_big (liste dello scanner ParamPamPam) |
@@ -193,7 +208,7 @@ nomi di persona riempirebbero da soli easy, lasciando fuori `docker`, `ansible` 
 | username-nuclei | [projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates) | 13.6k | `helpers/wordlists`: user-list, ssh-users, wp-users, mysql-users |
 | username-probable | [berzerk0/Probable-Wordlists](https://github.com/berzerk0/Probable-Wordlists) | 9.4k | `Username_Default_ProbWL.txt` (utenti tecnici e di default) |
 | username-fuzzdb | [fuzzdb-project/fuzzdb](https://github.com/fuzzdb-project/fuzzdb) | 9.0k | `wordlists-user-passwd`: utenti di default HTTP, Oracle, DB2, Postgres, Tomcat, Unix |
-| username-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | `userNameDict` (senza i 930k nomi generati) + utenti di Tomcat, FTP, MySQL, SSH |
+| username-fuzzdicts | [TheKingOfDuck/fuzzDicts](https://github.com/TheKingOfDuck/fuzzDicts) | 8.4k | `userNameDict` (senza i 930k nomi generati) + utenti di Tomcat, FTP, MySQL, SSH e degli apparati IoT (`lotDict`) |
 | username-wfuzz | [xmendez/wfuzz](https://github.com/xmendez/wfuzz) | 6.6k | `wordlist/others/names.txt` |
 | username-web-fuzzing-box | [gh0stkey/Web-Fuzzing-Box](https://github.com/gh0stkey/Web-Fuzzing-Box) | 2.8k | `Brute`: top 20 e top 500, 18 servizi (FTP, SSH, SMTP, RDP…), nomi cinesi in pinyin |
 | username-kkrypt0nn | [kkrypt0nn/wordlists](https://github.com/kkrypt0nn/wordlists) | 2.4k | `wordlists/usernames`, `wordlists/names`, utenti delle macchine HTB e dei server Apache (`apache_user_enum`) |

@@ -15,3 +15,5 @@ paths:
     include: ["*.txt"]
     exclude: ["tlds.txt", "services-names.txt", "dns-*", "*spanish*", "n0kovo_subdomains.txt",
               "FUZZSUBS_*", "fierce-hostlist.txt"]
+  - path: Discovery/DNS/subdomains-spanish.txt     # parole, non voti: spingerebbe fuori da easy label più comuni
+    weight: 0

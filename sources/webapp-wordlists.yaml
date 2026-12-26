@@ -14,3 +14,6 @@ count: folder
 paths:
   - path: Content-Management-System-(CMS)
   - path: Configuration-Management-Database-(CMDB)
+  - path: Customer-Relationship-Management-(CRM)     # dolibarr, espocrm, suitecrm, yetiforce
+  - path: IT-Asset-Management                        # glpi, ocsinventory, rundeck
+  - path: Other                                      # cacti, phpmyadmin

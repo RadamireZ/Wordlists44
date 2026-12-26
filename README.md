@@ -265,7 +265,7 @@ i path, `parameter-emadshanab` per i parametri), e dalle liste miste si legge so
 - [subdomains-knock](https://github.com/guelfoweb/knock) — knockpy/wordlist/wordlist.txt (~10k, lista dello scanner knockpy)
 - [subdomains-n0kovo](https://github.com/n0kovo/n0kovo_subdomains) — subdomini brevi da scansioni internet-wide
 - [subdomains-octayus](https://github.com/OctaYus/Wordlists) — subdomains.txt (lista DNS compatta)
-- [subdomains-probable](https://github.com/zzzteph/probable_subdomains) — words_{1000,10k,100k} (label da Certificate Transparency, tier per probabilità)
+- [subdomains-probable](https://github.com/zzzteph/probable_subdomains) — words_{1000,10k,100k,1m} (label da Certificate Transparency, tier per probabilità)
 - [subdomains-rapiddns](https://github.com/RapidDNS/ranked-subdomain-wordlists) — top-100/1000/10000/100000/1M (per frequenza nei dati DNS di RapidDNS)
 - [subdomains-seclists](https://github.com/danielmiessler/SecLists) — subdomains-top1million, bitquark, deepmagic, shubs, n0kovo...
 - [subdomains-subbrute](https://github.com/TheRook/subbrute) — names.txt (classica lista DNS per brute force)
@@ -273,20 +273,29 @@ i path, `parameter-emadshanab` per i parametri), e dalle liste miste si legge so
 </details>
 
 <details>
-<summary><b>passwords</b> — 8 sorgenti</summary>
+<summary><b>passwords</b> — 17 sorgenti</summary>
 
+- [passwords-beeswax](https://github.com/really-gabagool/beeswax) — password provate dai bot su honeypot SSH e Telnet, in ordine di frequenza
 - `passwords-custom` — liste personali (cartella custom/passwords/)
 - [passwords-defaultcreds](https://github.com/ihebski/DefaultCreds-cheat-sheet) — password di default di apparati e software
+- [passwords-duyet](https://github.com/duyet/bruteforce-database) — password vere di un forum (sktorrent) e raccolte da 2 milioni
+- [passwords-fuzzdicts](https://github.com/TheKingOfDuck/fuzzDicts) — password più usate in Cina e di default di apparati IoT e firewall
 - [passwords-ignis](https://github.com/ignis-sec/Pwdb-Public) — password da breach, ordinate per frequenza (ignis 1K→1M)
+- [passwords-insightglacier](https://github.com/insightglacier/Dictionary-Of-Pentesting) — password deboli cinesi e aziendali, di SSH, RDP, SQL Server e SMB
+- [passwords-jeanphorn](https://github.com/jeanphorn/wordlist) — passwords: comuni, SSH, database, FTP, IoT, web
 - [passwords-kkrypt0nn](https://github.com/kkrypt0nn/wordlists) — wordlists/passwords
+- [passwords-nu11pointer](https://github.com/nu11pointer/fuzzlists) — Passwords: dizionario di sqlmap, John, Nmap, default di servizi
+- [passwords-nuclei](https://github.com/projectdiscovery/nuclei-templates) — helpers/wordlists: password di SSH e MySQL
 - [passwords-probable](https://github.com/berzerk0/Probable-Wordlists) — Real-Passwords (ordinate per probabilità)
 - [passwords-rockyou2025](https://github.com/josuamarcelc/common-password-list) — rockyou + split 2025 (plain txt)
 - [passwords-scipag](https://github.com/scipag/password-list) — password da leak per paese, dominio e organizzazione, ordinate per popolarità
 - [passwords-seclists](https://github.com/danielmiessler/SecLists) — Passwords/ (rockyou, top-*, common, leaked, default-creds, honeypot…)
+- [passwords-statistically-likely](https://github.com/insidetrust/statistically-likely-usernames) — password aziendali deboli in 5 lingue (stagioni, mesi, anni)
+- [passwords-web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — Brute: password di SSH, FTP, Telnet, router, Wi-Fi e webshell
 </details>
 
 <details>
-<summary><b>parameter</b> — 22 sorgenti</summary>
+<summary><b>parameter</b> — 23 sorgenti</summary>
 
 - [parameter-arjun](https://github.com/s0md3v/Arjun) — arjun/db small/medium/large (liste dello scanner Arjun)
 - [parameter-assetnote](https://wordlists.assetnote.io/) — httparchive_parameters_top_1m (parametri da HTTPArchive)
@@ -308,6 +317,7 @@ i path, `parameter-emadshanab` per i parametri), e dalle liste miste si legge so
 - [parameter-samlists](https://github.com/the-xentropy/samlists) — sam-cc-parameters mixedcase (da Common Crawl, ordinata per frequenza)
 - [parameter-seclists](https://github.com/danielmiessler/SecLists) — burp-parameter-names, url-params (top 55 app)
 - [parameter-top25](https://github.com/lutfumertceylan/top25-parameter) — top 25 parametri per SQLi, LFI, RCE, SSRF, XSS, open redirect
+- [parameter-trickest](https://github.com/trickest/wordlists) — inventory/parameters (osservati su programmi reali)
 - [parameter-web-fuzzing-box](https://github.com/gh0stkey/Web-Fuzzing-Box) — parametri per vulnerabilità (upload, jsonp, redirect, sqli) + Top100
 - [parameter-xajkep](https://github.com/xajkep/wordlists) — discovery/parameters_mix, parameters_actions, user_field_names
 </details>

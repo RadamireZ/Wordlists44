@@ -1,0 +1,14 @@
+name: parameter-trickest
+description: "trickest/wordlists - inventory/parameters (osservati su programmi reali)"
+homepage: https://github.com/trickest/wordlists
+enabled: true
+priority: 30
+modes: [parameter]
+type: git
+url: https://github.com/trickest/wordlists.git
+branch: main
+sparse: true
+format: params
+paths:
+  - path: inventory/parameters.txt
+    match: '^[A-Za-z_$].*'                # in mezzo ci sono timestamp e numeri a caso
