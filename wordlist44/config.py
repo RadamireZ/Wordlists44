@@ -26,9 +26,9 @@ DEFAULTS: dict[str, Any] = {
         "sources": "sources",
     },
     "tiers": {
-        "easy": {"max_words": 5000, "min_score": None},
-        "medium": {"max_words": 50000, "min_score": None},
-        "hard": {"max_words": 500000, "min_score": None},
+        "easy": {"max_words": "0.1%", "min_score": None},
+        "medium": {"max_words": "1.9%", "min_score": None},
+        "hard": {"max_words": "38%", "min_score": None},
         "impossible": {},
     },
     "scoring": {
@@ -57,28 +57,28 @@ DEFAULTS: dict[str, Any] = {
     "modes": {
         "webdiscovery": {},
         "subdomains": {
-            "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
-                      "hard": {"max_words": 200000}, "impossible": {}},
+            "tiers": {"easy": {"max_words": "0.1%"}, "medium": {"max_words": "1.4%"},
+                      "hard": {"max_words": "13.5%"}, "impossible": {}},
             # DNS is case-insensitive: force lowercase so no SHOP/Acme/ACME variants;
             # "ns.example.org" is not a file with an extension
             "normalize": {"lowercase": True, "stem_counts": False},
         },
         "passwords": {
-            "tiers": {"easy": {"max_words": 10000}, "medium": {"max_words": 200000},
-                      "hard": {"max_words": 2000000}, "impossible": {}},
+            "tiers": {"easy": {"max_words": "0.1%"}, "medium": {"max_words": "1.9%"},
+                      "hard": {"max_words": "48%"}, "impossible": {}},
             # passwords are rarely re-typed as paths: keep them verbatim ("#1love" is a password)
             "normalize": {"comment_prefixes": ["# ", "#!comment"], "strip_scheme": False,
                           "stem_counts": False},
         },
         "parameter": {
-            "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
-                      "hard": {"max_words": 200000}, "impossible": {}},
+            "tiers": {"easy": {"max_words": "1%"}, "medium": {"max_words": "9%"},
+                      "hard": {"max_words": "70%"}, "impossible": {}},
             # parameter names are case-sensitive and "user.name" is not a file with an extension
             "normalize": {"strip_scheme": False, "stem_counts": False},
         },
         "username": {
-            "tiers": {"easy": {"max_words": 2000}, "medium": {"max_words": 20000},
-                      "hard": {"max_words": 200000}, "impossible": {}},
+            "tiers": {"easy": {"max_words": "0.1%"}, "medium": {"max_words": "2%"},
+                      "hard": {"max_words": "34%"}, "impossible": {}},
             # same for "john.smith"; case kept: PlcmSpIp and ADMIN are real accounts, like "#INTERNAL"
             "normalize": {"comment_prefixes": ["# ", "#!comment"], "strip_scheme": False,
                           "stem_counts": False},

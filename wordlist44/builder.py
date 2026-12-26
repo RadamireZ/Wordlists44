@@ -144,7 +144,7 @@ def _split(spath: Path, tiers: dict, pins: dict[bytes, int], tmp: Path) -> tuple
             st["score_min"] = score
             put(cur, wb, "natural")
 
-        # easy/medium/hard (a few hundred thousand lines) in Python ...
+        # easy/medium/hard in Python ...
         offset = None
         with open(spath, "rb") as f:
             while line := f.readline():

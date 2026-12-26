@@ -27,7 +27,8 @@ from wordlist44.cli import main
 from wordlist44.indexer import READ_MEMORY, _read_file, _split_memory
 from wordlist44.normalize import Normalizer, stem_of
 from wordlist44.sources import is_fetched, sparse_patterns
-from wordlist44.config import parse_source, tier_count, _norm_max_words
+from wordlist44.config import (DEFAULTS, MODES, load_config, mode_cfg, parse_source, tier_count,
+                                _norm_max_words)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,6 +47,11 @@ def w44(home: Path, *args) -> tuple[int, str]:
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
         return main(["--home", str(home), "-q", *args]), out.getvalue()
+
+
+# the default tiers are percentages: on lists of a few words they would leave easy empty
+BIG_TIERS = "tiers: {easy: {max_words: 5000}}\nmodes:\n" + "".join(
+    f"  {m}: {{tiers: {{easy: {{max_words: 5000}}}}}}\n" for m in MODES)
 
 
 class Base(unittest.TestCase):
@@ -425,7 +431,7 @@ class TestFormats(Base):
 class ModesHome(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="w44modes-"))
-        write(self.home / "config.yaml", "index: {workers: 2}\n")
+        write(self.home / "config.yaml", "index: {workers: 2}\n" + BIG_TIERS)
         write(self.home / "lists/web/common.txt", "admin\nlogin\nindex.php\n")
         write(self.home / "sources/web.yaml", "name: web\ntype: local\nroot: lists/web\nmodes: [webdiscovery]\n")
         # subdomain labels, some upper-case to prove the mode lowercases
@@ -588,8 +594,8 @@ class TestCLI(ModesHome):
 
     def test_empty_sections_keep_the_defaults(self):
         write(self.home / "config.yaml", "index: {workers: 2}\nscoring:\ntiers:\n  easy:\nfiles:\n  exclude:\n")
-        d = json.loads(w44(self.home, "webdiscovery", "--json")[1])
-        self.assertEqual(d["params"]["tiers"]["easy"]["max_words"], 5000)
+        self.assertEqual(w44(self.home, "webdiscovery", "--json")[0], 0)
+        self.assertEqual(load_config(self.home)["tiers"], DEFAULTS["tiers"])
 
     @unittest.skipIf(sys.version_info < (3, 11), "PYTHONSAFEPATH")
     def test_launcher_ignores_modules_in_the_current_folder(self):
@@ -602,7 +608,7 @@ class TestCLI(ModesHome):
 class TestFetch(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="w44fetch-"))
-        write(self.home / "config.yaml", "index: {workers: 2}\nhttp: {retries: 2, timeout: 5}\ngit: {parallel: 1}\n")
+        write(self.home / "config.yaml", "index: {workers: 2}\nhttp: {retries: 2, timeout: 5}\ngit: {parallel: 1}\n" + BIG_TIERS)
 
     def tearDown(self):
         shutil.rmtree(self.home, ignore_errors=True)
@@ -716,6 +722,16 @@ class TestUnits(unittest.TestCase):
         self.assertEqual(sparse_patterns(src), ["/A/B", "/Wordlists/api.txt"])
         src = parse_source({"name": "x", "url": "u"}, Path("x.yaml"))
         self.assertIsNone(sparse_patterns(src))
+
+    def test_default_tiers(self):
+        """Shipped config.yaml and the built-in defaults agree; every mode leaves something to impossible."""
+        cfg = load_config(ROOT)
+        for m in MODES:
+            tiers = mode_cfg(cfg, m)["tiers"]
+            self.assertEqual(tiers, mode_cfg(DEFAULTS, m)["tiers"], m)
+            pct = [float(tiers[t]["max_words"].rstrip("%")) for t in ("easy", "medium", "hard")]
+            self.assertEqual(pct, sorted(pct), m)
+            self.assertLess(sum(pct), 100, m)
 
     def test_tier_count_and_percent(self):
         self.assertIsNone(tier_count(None, 100))

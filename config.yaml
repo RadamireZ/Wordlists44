@@ -15,15 +15,18 @@ paths:
 #              Se una parola ha meno punti scende al tier successivo. null = nessun minimo.
 # Per decidere i numeri: `w44 stats` mostra quante parole ci sono per punteggio e
 # simula la divisione (anche con --easy/--medium/--hard diversi).
+# I default sono percentuali scelte per mode: easy + medium + hard = lista completa (tutte le parole
+# con almeno 2 punti e la testa di ogni lista), impossible = la coda delle liste enormi, vista una
+# volta sola. I valori qui sotto sono quelli di webdiscovery, gli altri mode sono in `modes:`.
 tiers:
   easy:
-    max_words: 5000
+    max_words: 0.1%
     min_score: null
   medium:
-    max_words: 50000
+    max_words: 1.9%
     min_score: null
   hard:
-    max_words: 500000
+    max_words: 38%
     min_score: null
   impossible: {}
 
@@ -97,34 +100,34 @@ modes:
   webdiscovery: {}
   subdomains:
     tiers:
-      easy: {max_words: 2000}
-      medium: {max_words: 20000}
-      hard: {max_words: 200000}
+      easy: {max_words: 0.1%}
+      medium: {max_words: 1.4%}
+      hard: {max_words: 13.5%}
     normalize:
       lowercase: true           # il DNS è case-insensitive: niente varianti SHOP/Acme/ACME
       stem_counts: false        # ns.example.org non è un file con estensione
   passwords:
     tiers:
-      easy: {max_words: 10000}
-      medium: {max_words: 200000}
-      hard: {max_words: 2000000}
+      easy: {max_words: 0.1%}
+      medium: {max_words: 1.9%}
+      hard: {max_words: 48%}
     normalize:                 # le password non sono path: tienile come sono ("#1love" non è un commento)
       comment_prefixes: ["# ", "#!comment"]
       strip_scheme: false
       stem_counts: false
   parameter:
     tiers:
-      easy: {max_words: 2000}
-      medium: {max_words: 20000}
-      hard: {max_words: 200000}
+      easy: {max_words: 1%}
+      medium: {max_words: 9%}
+      hard: {max_words: 70%}
     normalize:                 # userId e userid sono parametri diversi; user.name non è un file
       strip_scheme: false
       stem_counts: false
   username:
     tiers:
-      easy: {max_words: 2000}
-      medium: {max_words: 20000}
-      hard: {max_words: 200000}
+      easy: {max_words: 0.1%}
+      medium: {max_words: 2%}
+      hard: {max_words: 34%}
     normalize:                 # maiuscole tenute: ADMIN e PlcmSpIp sono utenti veri, come #INTERNAL
       comment_prefixes: ["# ", "#!comment"]
       strip_scheme: false

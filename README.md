@@ -10,13 +10,13 @@ liste, ordinate per frequenza.
 
 Cinque **mode** in stile gobuster, ognuno con le sue repo e il suo indice. Le liste sono legate al mode:
 
-| mode | cosa genera | default dei 4 file |
+| mode | cosa genera | default di easy / medium / hard |
 |---|---|---|
-| `webdiscovery` (default) | path / content discovery web | 5k / 50k / 500k |
-| `subdomains` | label di sottodominio (per `FUZZ.dominio`, output minuscolo) | 2k / 20k / 200k |
-| `passwords` | password | 10k / 200k / 2M |
-| `parameter` | nomi di parametri HTTP (parameter discovery, per `?FUZZ=valore`) | 2k / 20k / 200k |
-| `username` | nomi utente (login web, SSH, Active Directory): di default, di servizio, `mario`, `mrossi`, `mario.rossi` | 2k / 20k / 200k |
+| `webdiscovery` (default) | path / content discovery web | 0,1% / 1,9% / 38% |
+| `subdomains` | label di sottodominio (per `FUZZ.dominio`, output minuscolo) | 0,1% / 1,4% / 13,5% |
+| `passwords` | password | 0,1% / 1,9% / 48% |
+| `parameter` | nomi di parametri HTTP (parameter discovery, per `?FUZZ=valore`) | 1% / 9% / 70% |
+| `username` | nomi utente (login web, SSH, Active Directory): di default, di servizio, `mario`, `mrossi`, `mario.rossi` | 0,1% / 2% / 34% |
 
 Dipendenze: solo Python ≥ 3.9, PyYAML, `git` e GNU coreutils (`sort`, `grep`, `cut`).
 
@@ -106,6 +106,24 @@ In `config.yaml`, sezione `tiers`: `max_words` (quante parole) e `min_score` (in
 comparire per entrare). Da CLI: `--easy 3000 --medium 30k --hard 1m --min-score easy=25`. Per
 scegliere i numeri usa `w44 stats`. Cambiare i valori rigenera i 4 file **senza** ricalcolare le
 frequenze. Ogni mode ha i suoi default (vedi tabella in cima e `modes:` in `config.yaml`).
+
+### I default
+
+Con `w44 <mode>` senza opzioni, easy + medium + hard insieme sono la **lista completa** del mode:
+
+- tutte le parole con almeno 2 punti;
+- tra quelle con 1 punto solo, le prime di ogni lista (nella tabella, "testa di ogni lista").
+
+In `impossible` resta la coda delle liste enormi: parole viste una volta sola e in fondo alla loro
+lista, più quelle delle sorgenti a peso 0.
+
+| mode | easy | medium | hard | impossible | testa di ogni lista |
+|---|---:|---:|---:|---:|---:|
+| `webdiscovery` | 0,1% (56k) | 1,9% (1,1M) | 38% (21,3M) | 60% (33,6M) | 45.000 parole |
+| `subdomains` | 0,1% (21k) | 1,4% (298k) | 13,5% (2,9M) | 85% (18,1M) | 270.000 |
+| `passwords` | 0,1% (63k) | 1,9% (1,2M) | 48% (30M) | 50% (31,3M) | 125.000 |
+| `parameter` | 1% (6k) | 9% (55k) | 70% (426k) | 20% (122k) | 100.000 |
+| `username` | 0,1% (11k) | 2% (223k) | 34% (3,8M) | 63,9% (7,1M) | 490.000 |
 
 ### In percentuale
 
